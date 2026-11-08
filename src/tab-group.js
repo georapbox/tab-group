@@ -309,8 +309,9 @@ template.innerHTML = /* html */ `
  * @event tab-show - Dispatched when a tab is shown.
  * @event tab-hide - Dispatched when a tab is shown.
  *
- * @method selectTabByIndex - Selects the tab at the given index.
- * @method selectTab - Selects the given tab.
+ * @method define - Static method. Registers the tab group, trigger, and panel custom elements in the specified registry, unless already defined.
+ * @method selectTabByIndex - Instance method. Selects the tab at the given index.
+ * @method selectTab - Instance method. Selects the given tab.
  */
 class TabGroup extends HTMLElement {
   /** @type {ResizeObserver | null} */

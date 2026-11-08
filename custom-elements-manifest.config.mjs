@@ -1,7 +1,7 @@
 // https://custom-elements-manifest.open-wc.org/analyzer/config/
 export default {
   /** Globs to analyze */
-  globs: ['src/tab-group.js'],
+  globs: ['src/tab-group.js', 'src/tab-trigger.js', 'src/tab-panel.js'],
   /** Globs to exclude */
   exclude: [],
   /** Directory to output CEM to */

@@ -139,20 +139,11 @@ By default, the component comes with the bare minimum styling. However, you can 
 
 | Name | Type | Description | Arguments |
 | ---- | ---- | ----------- | --------- |
+| `define` | Static | Registers the tab group, trigger, and panel custom elements in the specified registry, unless already defined. | `options?: { prefix?: string, registry?: CustomElementRegistry }` |
 | `selectTab` | Instance | Selects the given tab. If the given tab is disabled or already selected, this method does nothing. | `tab: HTMLElement` |
 | `selectTabByIndex` | Instance | Selects the tab at the given index. If the tab at the given index is disabled or already selected, this method does nothing. | `index: number` |
 
-Instance methods are only available after the component has been defined. To ensure that the components have been defined, you can use the `whenDefined` method of the `CustomElementRegistry` interface. For example:
-
-```js
-Promise.all([
-  customElements.whenDefined('tab-group'),
-  customElements.whenDefined('tab-trigger'),
-  customElements.whenDefined('tab-panel')
-]).then(() => {
-  /* call methods here */
-});
-```
+Instance methods are only available after the component has been defined. To ensure that the components have been defined, you can use the `whenDefined` method of the `CustomElementRegistry` interface.
 
 ### Events
 
