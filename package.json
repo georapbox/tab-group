@@ -1,0 +1,94 @@
+{
+  "name": "@georapbox/tab-group",
+  "version": "1.0.0",
+  "description": "A custom element to create a group of tabs and tab panels.",
+  "type": "module",
+  "main": "dist/tab-group.js",
+  "unpkg": "dist/tab-group.js",
+  "types": "dist/tab-group.d.ts",
+  "customElements": "dist/custom-elements.json",
+  "exports": {
+    ".": {
+      "types": "./dist/tab-group.d.ts",
+      "import": "./dist/tab-group.js"
+    },
+    "./define": {
+      "types": "./dist/tab-group.d.ts",
+      "import": "./dist/tab-group-defined.js"
+    },
+    "./custom-elements.json": "./dist/custom-elements.json"
+  },
+  "files": [
+    "/src",
+    "/dist"
+  ],
+  "scripts": {
+    "start": "npm-run-all --parallel \"serve:dev -- {1}\" dev",
+    "dev": "npm-run-all clean dev:esbuild",
+    "dev:esbuild": "node ./scripts/dev.mjs",
+    "serve:dev": "web-dev-server --node-resolve --open /docs/ --watch",
+    "build": "npm-run-all clean build:esbuild",
+    "build:esbuild": "node ./scripts/build.mjs",
+    "build:docs": "npm-run-all build build:docs:copy",
+    "build:docs:copy": "node ./scripts/copy-build-to-docs.mjs",
+    "test": "web-test-runner",
+    "test:watch": "npm run test -- --watch",
+    "test:coverage": "npm run test -- --coverage",
+    "lint": "eslint",
+    "format": "prettier --ignore-unknown --write .",
+    "types": "tsc --project tsconfig.json",
+    "analyze": "custom-elements-manifest analyze",
+    "clean": "rimraf dist",
+    "prepublishOnly": "npm-run-all clean lint test build types analyze"
+  },
+  "keywords": [
+    "custom element",
+    "web component",
+    "tabs",
+    "tab panels",
+    "tab group"
+  ],
+  "author": {
+    "name": "George Raptis",
+    "email": "georapbox@gmail.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/georapbox/tab-group.git"
+  },
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/georapbox/tab-group/issues"
+  },
+  "homepage": "https://github.com/georapbox/tab-group#readme",
+  "devDependencies": {
+    "@eslint/js": "~10.0.1",
+    "@esm-bundle/chai": "~4.3.4-fix.0",
+    "@open-wc/testing": "~5.0.0",
+    "@types/node": "~26.6.5",
+    "@web/dev-server": "~1.0.0",
+    "@web/test-runner": "~1.0.0",
+    "@web/test-runner-playwright": "~1.0.0",
+    "esbuild": "~0.28.2",
+    "eslint": "~10.14.0",
+    "eslint-plugin-wc": "~3.1.0",
+    "globals": "~17.13.0",
+    "npm-run-all": "~4.1.5",
+    "playwright": "~1.64.1",
+    "prettier": "~3.9.10",
+    "rimraf": "~6.1.3",
+    "sinon": "~22.1.0",
+    "typescript": "~7.0.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=24",
+    "npm": ">=11.17.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "fsevents@2.3.3": true
+  }
+}
