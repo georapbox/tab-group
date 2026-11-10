@@ -18,10 +18,7 @@
 <body class="no-js">
   <script>document.body.classList.remove('no-js');</script>
   <noscript>
-    <div class="noscript-banner">
-      This page requires JavaScript to work properly.
-      Please enable JavaScript in your browser settings.
-    </div>
+    <div class="noscript-banner">This demo requires JavaScript to work.</div>
   </noscript>
 
   <h1>&lt;tab-group&gt;</h1>
@@ -33,52 +30,45 @@
 
   <h2>Demo</h2>
 
+  <p>Open your browser's developer console to inspect the events dispatched by the component.</p>
+
   <browser-window url="https://github.com/georapbox/tab-group" icon>
     <tab-group>
-      <tab-trigger role="heading">Tab 1</tab-trigger>
+      <tab-trigger id="tab-1">Tab 1</tab-trigger>
       <tab-panel>This is the tab panel for <strong>Tab 1</strong>.</tab-panel>
 
-      <tab-trigger role="heading">Tab 2</tab-trigger>
+      <tab-trigger id="tab-2">Tab 2</tab-trigger>
       <tab-panel>This is the tab panel for <strong>Tab 2</strong>.</tab-panel>
 
-      <tab-trigger role="heading">Tab 3</tab-trigger>
+      <tab-trigger id="tab-3">Tab 3</tab-trigger>
       <tab-panel>This is the tab panel for <strong>Tab 3</strong>.</tab-panel>
 
-      <tab-trigger role="heading" disabled>Disabled 1</tab-trigger>
-      <tab-panel>This is the tab panel for <strong>"Disabled 1"</strong>.</tab-panel>
+      <tab-trigger id="tab-4" disabled>Tab 4 (disabled)</tab-trigger>
+      <tab-panel>This is the tab panel for <strong>Tab 4 (disabled)</strong>.</tab-panel>
 
-      <tab-trigger role="heading" closable>Closable 1</tab-trigger>
-      <tab-panel>This is the tab panel for <strong>Closable 1</strong>.</tab-panel>
+      <tab-trigger id="tab-5" closable>Tab 5 (closable)</tab-trigger>
+      <tab-panel>This is the tab panel for <strong>Tab 5 (closable)</strong>.</tab-panel>
 
-      <tab-trigger role="heading" disabled>Disabled 2</tab-trigger>
-      <tab-panel>This is the tab panel for <strong>Disabled 2</strong>.</tab-panel>
+      <tab-trigger id="tab-6" disabled>Tab 6 (disabled)</tab-trigger>
+      <tab-panel>This is the tab panel for <strong>Tab 6 (disabled)</strong>.</tab-panel>
 
-      <tab-trigger role="heading" closable>Closable 2</tab-trigger>
-      <tab-panel>This is the tab panel for <strong>Closable 2</strong>.</tab-panel>
+      <tab-trigger id="tab-7" closable>Tab 7 (closable)</tab-trigger>
+      <tab-panel>This is the tab panel for <strong>Tab 7 (closable)</strong>.</tab-panel>
 
-      <tab-trigger role="heading" disabled closable>Closable & disabled</tab-trigger>
-      <tab-panel>This is the tab panel for <strong>Closable & disabled</strong>.</tab-panel>
+      <tab-trigger id="tab-8" disabled closable>Tab 8 (closable & disabled)</tab-trigger>
+      <tab-panel>This is the tab panel for <strong>Tab 8 (closable & disabled)</strong>.</tab-panel>
 
-      <tab-trigger role="heading">Tab 4</tab-trigger>
-      <tab-panel>This is the tab panel for <strong>Tab 4</strong>.</tab-panel>
+      <tab-trigger id="tab-9">Tab 9</tab-trigger>
+      <tab-panel>This is the tab panel for <strong>Tab 9</strong>.</tab-panel>
 
-      <tab-trigger role="heading">Tab 5</tab-trigger>
-      <tab-panel>This is the tab panel for <strong>Tab 5</strong>.</tab-panel>
+      <tab-trigger id="tab-10">Tab 10</tab-trigger>
+      <tab-panel>This is the tab panel for <strong>Tab 10</strong>.</tab-panel>
     </tab-group>
   </browser-window>
 
   <p class="nav-instructions">
     <small><em>Navigate tabs with <kbd>Tab</kbd> and <kbd>Shift</kbd> + <kbd>Tab</kbd> keys or using <kbd>Arrow</kbd> keys.</em></small>
   </p>
-
-  <details class="events-details">
-    <summary>Events</summary>
-    <p>Here you can see the custom events fired by the component.</p>
-    <pre class="no-highlight"><code id="events"></code></pre>
-    <div style="text-align: right;">
-      <button type="button" id="clearEventsBtn">Clear events</button>
-    </div>
-  </details>
 
   <details open>
     <summary>Customize tab group</summary>
@@ -154,35 +144,35 @@
 
     <h4>HTML</h4>
 <pre><code>&lt;tab-group&gt;
-  &lt;tab-trigger role="heading">Tab 1&lt;/tab-trigger&gt;
-  &lt;tab-panel&gt;This is the tab panel for Tab 1.&lt;/tab-panel&gt;
+  &lt;tab-trigger id="tab-1"&gt;Tab 1&lt;/tab-trigger&gt;
+  &lt;tab-panel&gt;This is the tab panel for &lt;strong&gt;Tab 1&lt;/strong&gt;.&lt;/tab-panel&gt;
 
-  &lt;tab-trigger role="heading"&gt;Tab 2&lt;/tab-trigger&gt;
-  &lt;tab-panel&gt;This is the tab panel for Tab 2.&lt;/tab-panel&gt;
+  &lt;tab-trigger id="tab-2"&gt;Tab 2&lt;/tab-trigger&gt;
+  &lt;tab-panel&gt;This is the tab panel for &lt;strong&gt;Tab 2&lt;/strong&gt;.&lt;/tab-panel&gt;
 
-  &lt;tab-trigger role="heading"&gt;Tab 3&lt;/tab-trigger&gt;
-  &lt;tab-panel&gt;This is the tab panel for Tab 3.&lt;/tab-panel&gt;
+  &lt;tab-trigger id="tab-3"&gt;Tab 3&lt;/tab-trigger&gt;
+  &lt;tab-panel&gt;This is the tab panel for &lt;strong&gt;Tab 3&lt;/strong&gt;.&lt;/tab-panel&gt;
 
-  &lt;tab-trigger role="heading" disabled&gt;Disabled 1&lt;/tab-trigger&gt;
-  &lt;tab-panel&gt;This is the tab panel for "Disabled 1".&lt;/tab-panel&gt;
+  &lt;tab-trigger id="tab-4" disabled&gt;Tab 4 (disabled)&lt;/tab-trigger&gt;
+  &lt;tab-panel&gt;This is the tab panel for &lt;strong&gt;Tab 4 (disabled)&lt;/strong&gt;.&lt;/tab-panel&gt;
 
-  &lt;tab-trigger role="heading" closable&gt;Closable 1&lt;/tab-trigger&gt;
-  &lt;tab-panel&gt;This is the tab panel for Closable 1.&lt;/tab-panel&gt;
+  &lt;tab-trigger id="tab-5" closable&gt;Tab 5 (closable)&lt;/tab-trigger&gt;
+  &lt;tab-panel&gt;This is the tab panel for &lt;strong&gt;Tab 5 (closable)&lt;/strong&gt;.&lt;/tab-panel&gt;
 
-  &lt;tab-trigger role="heading" disabled&gt;Disabled 2&lt;/tab-trigger&gt;
-  &lt;tab-panel&gt;This is the tab panel for Disabled 2.&lt;/tab-panel&gt;
+  &lt;tab-trigger id="tab-6" disabled&gt;Tab 6 (disabled)&lt;/tab-trigger&gt;
+  &lt;tab-panel&gt;This is the tab panel for &lt;strong&gt;Tab 6 (disabled)&lt;/strong&gt;.&lt;/tab-panel&gt;
 
-  &lt;tab-trigger role="heading" closable&gt;Closable 2&lt;/tab-trigger&gt;
-  &lt;tab-panel&gt;This is the tab panel for Closable 2.&lt;/tab-panel&gt;
+  &lt;tab-trigger id="tab-7" closable&gt;Tab 7 (closable)&lt;/tab-trigger&gt;
+  &lt;tab-panel&gt;This is the tab panel for &lt;strong&gt;Tab 7 (closable)&lt;/strong&gt;.&lt;/tab-panel&gt;
 
-  &lt;tab-trigger role="heading" disabled closable&gt;Closable & disabled&lt;/tab-trigger&gt;
-  &lt;tab-panel&gt;This is the tab panel for Closable & disabled.&lt;/tab-panel&gt;
+  &lt;tab-trigger id="tab-8" disabled closable&gt;Tab 8 (closable & disabled)&lt;/tab-trigger&gt;
+  &lt;tab-panel&gt;This is the tab panel for &lt;strong&gt;Tab 8 (closable & disabled)&lt;/strong&gt;.&lt;/tab-panel&gt;
 
-  &lt;tab-trigger role="heading"&gt;Tab 4&lt;/tab-trigger&gt;
-  &lt;tab-panel&gt;This is the tab panel for Tab 4.&lt;/tab-panel&gt;
+  &lt;tab-trigger id="tab-9"&gt;Tab 9&lt;/tab-trigger&gt;
+  &lt;tab-panel&gt;This is the tab panel for &lt;strong&gt;Tab 9&lt;/strong&gt;.&lt;/tab-panel&gt;
 
-  &lt;tab-trigger role="heading"&gt;Tab 5&lt;/tab-trigger&gt;
-  &lt;tab-panel&gt;This is the tab panel for Tab 5.&lt;/tab-panel&gt;
+  &lt;tab-trigger id="tab-10"&gt;Tab 10&lt;/tab-trigger&gt;
+  &lt;tab-panel&gt;This is the tab panel for &lt;strong&gt;Tab 10&lt;/strong&gt;.&lt;/tab-panel&gt;
 &lt;/tab-group&gt;</code></pre>
 
   <h4>CSS</h4>
