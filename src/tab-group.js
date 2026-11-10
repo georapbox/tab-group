@@ -268,50 +268,35 @@ template.innerHTML = /* html */ `
 `;
 
 /**
- * @summary Container element for tabs and panels. All children of <tab-group> should be either `<tab-trigger>` or `<tab-panel>`.
+ * Container element responsible for tab selection, navigation, scrolling,
+ * and managing relationships between tabs and their panels.
+ *
  * @documentation https://github.com/georapbox/tab-group
  *
  * @tagname tab-group
  * @extends HTMLElement
  *
- * @property {string} placement - The placement of the tabs.
- * @property {boolean} noScrollControls - Whether or not the scroll controls are enabled.
- * @property {number} scrollDistance - The distance in pixels that the tabs will scroll when the scroll buttons are clicked.
- * @property {string} activation - The activation mode of the tabs.
- * @property {boolean} noTabCycling - Whether or not the tabs should cycle when reaching the first or last tab using the keyboard.
+ * @slot tab - Contains the tab triggers. Assigned automatically by each `<tab-trigger>`.
+ * @slot panel - Contains the tab panels. Assigned automatically by each `<tab-panel>`.
  *
- * @attribute placement - The placement of the tabs.
- * @attribute no-scroll-controls - Whether or not the scroll controls are enabled.
- * @attribute scroll-distance - The distance in pixels that the tabs will scroll when the scroll buttons are clicked.
- * @attribute activation - The activation mode of the tabs.
- * @attribute no-tab-cycling - Whether or not the tabs should cycle when reaching the first or last tab using the keyboard.
+ * @csspart base - The tab group's base wrapper.
+ * @csspart nav - The navigation container.
+ * @csspart nav--has-scroll-controls - The navigation container when tabs overflow and scroll controls are enabled.
+ * @csspart scroll-button - The scroll buttons.
+ * @csspart scroll-button--start - The button for scrolling towards the start.
+ * @csspart scroll-button--end - The button for scrolling towards the end.
+ * @csspart scroll-button-icon - The scroll button icons.
+ * @csspart tabs - The container holding the tab triggers.
+ * @csspart panels - The container holding the tab panels.
  *
- * @slot tab - Used for groupping tabs in the tab group. Must be <tab-trigger> elements.
- * @slot panel - Used for groupping tab panels in the tab group. Must be <tab-panel> elements.
+ * @cssproperty [--selected-tab-color=#005fcc] - Text color of the selected tab.
+ * @cssproperty [--selected-tab-bg-color=transparent] - Background color of the selected tab.
+ * @cssproperty [--tabs-scroll-behavior=smooth] - Scrolling behavior of the tabs container.
+ * @cssproperty [--scroll-button-width=2.125em] - Width of the scroll buttons.
+ * @cssproperty [--scroll-button-height=2.125em] - Height of the scroll buttons.
+ * @cssproperty [--scroll-button-inline-offset=0rem] - Inline offset of the start and end scroll buttons.
  *
- * @csspart base - The component's base wrapper.
- * @csspart nav - The nav container.
- * @csspart nav--has-scroll-controls - The nav container when the scroll controls are enabled and visible.
- * @csspart scroll-button - The scroll button.
- * @csspart scroll-button--start - The scroll button for scrolling towards the start.
- * @csspart scroll-button--end - The scroll button for scrolling towards the end.
- * @csspart scroll-button-icon - The scroll button icon.
- * @csspart tabs - The tabs container.
- * @csspart panels - The panels container.
- *
- * @cssproperty --selected-tab-color - The color of the selected tab.
- * @cssproperty --selected-tab-bg-color - The background color of the selected tab.
- * @cssproperty --tabs-scroll-behavior - The scroll behavior of the tabs container.
- * @cssproperty --scroll-button-width - The width of the scroll buttons.
- * @cssproperty --scroll-button-height - The height of the scroll buttons.
- * @cssproperty --scroll-button-inline-offset - The inline offset of the scroll buttons.
- *
- * @event tab-show - Dispatched when a tab is shown.
- * @event tab-hide - Dispatched when a tab is shown.
- *
- * @method define - Static method. Registers the tab group, trigger, and panel custom elements in the specified registry, unless already defined.
- * @method selectTabByIndex - Instance method. Selects the tab at the given index.
- * @method selectTab - Instance method. Selects the given tab.
+ * @event {CustomEvent} tab-change - Dispatched when the selected tab changes, except during initial rendering.
  */
 class TabGroup extends HTMLElement {
   /** @type {ResizeObserver | null} */
@@ -323,11 +308,16 @@ class TabGroup extends HTMLElement {
   /** @type {boolean} */
   #hasTabSlotChangedOnce = false;
 
+  /** @type {TabTrigger | null} */
+  #selectedTab = null;
+
   constructor() {
     super();
 
-    if (!this.shadowRoot) {
-      const shadowRoot = this.attachShadow({ mode: 'open' });
+    let shadowRoot = this.shadowRoot;
+
+    if (!shadowRoot) {
+      shadowRoot = this.attachShadow({ mode: 'open' });
       shadowRoot.appendChild(template.content.cloneNode(true));
     }
   }
@@ -354,8 +344,11 @@ class TabGroup extends HTMLElement {
   }
 
   /**
-   * @type {string | null} - The placement of the tabs.
+   * Controls the placement of the tabs relative to their panels.
+   *
+   * @type {string}
    * @attribute placement
+   * @reflect
    * @default 'top'
    */
   get placement() {
@@ -369,8 +362,11 @@ class TabGroup extends HTMLElement {
   }
 
   /**
-   * @type {boolean} - Whether or not the scroll controls are enabled.
+   * Disables the scroll buttons that appear when tabs overflow.
+   *
+   * @type {boolean}
    * @attribute no-scroll-controls
+   * @reflect
    * @default false
    */
   get noScrollControls() {
@@ -382,8 +378,13 @@ class TabGroup extends HTMLElement {
   }
 
   /**
-   * @type {number} - The distance in pixels that the tabs will scroll when the scroll buttons are clicked.
+   * The distance, in pixels, to scroll when a scroll button is clicked.
+   * Negative values are converted to positive values, and zero or invalid
+   * values fall back to the default.
+   *
+   * @type {number}
    * @attribute scroll-distance
+   * @reflect
    * @default 200
    */
   get scrollDistance() {
@@ -396,8 +397,13 @@ class TabGroup extends HTMLElement {
   }
 
   /**
-   * @type {string} - The activation mode of the tabs.
+   * Controls how tabs are selected during keyboard navigation.
+   * In automatic mode, moving focus selects the tab. In manual mode,
+   * tabs receive focus without being selected until Enter or Space is pressed.
+   *
+   * @type {string}
    * @attribute activation
+   * @reflect
    * @default 'auto'
    */
   get activation() {
@@ -409,8 +415,11 @@ class TabGroup extends HTMLElement {
   }
 
   /**
-   * @type {boolean} - Whether or not the tabs should cycle when reaching the first or last tab using the keyboard.
+   * Prevents keyboard navigation from wrapping between the first and last tabs.
+   *
+   * @type {boolean}
    * @attribute no-tab-cycling
+   * @reflect
    * @default false
    */
   get noTabCycling() {
@@ -535,7 +544,6 @@ class TabGroup extends HTMLElement {
 
   /**
    * Links up tabs with their adjacent panels using `aria-controls` and `aria-labelledby`.
-   * This method makes sure only one tab is selected at a time.
    */
   #linkPanels() {
     const tabs = this.#allTabs();
@@ -546,7 +554,7 @@ class TabGroup extends HTMLElement {
       const panel = tab.nextElementSibling;
 
       if (!(panel instanceof TabPanel)) {
-        console.error('Tab trigger must be followed by a tab panel:', tab);
+        tab.ariaControlsElements = [];
         return;
       }
 
@@ -580,7 +588,7 @@ class TabGroup extends HTMLElement {
   /**
    * Get the panel for the given tab.
    *
-   * @param {TabTrigger} tab - The tab whose panel is to be returned.
+   * @param {TabTrigger | null} tab - The tab whose panel is to be returned.
    * @returns {TabPanel | null} - The panel controlled by the given tab.
    */
   #panelForTab(tab) {
@@ -726,20 +734,14 @@ class TabGroup extends HTMLElement {
     const tabs = this.#allTabs();
 
     // Get the selected non-disabled tab, or the first non-disabled tab.
-    const tab = tabs.find(tab => tab.selected && !tab.disabled) || tabs.find(tab => !tab.disabled);
+    const tab = tabs.find(tab => tab.selected && !tab.disabled) || tabs.find(tab => !tab.disabled) || null;
 
-    if (tab) {
-      if (this.#hasTabSlotChangedOnce && !tab.selected) {
-        this.dispatchEvent(
-          new CustomEvent('tab-show', {
-            bubbles: true,
-            composed: true,
-            detail: { tab }
-          })
-        );
-      }
+    const previousTab = this.#selectedTab;
 
-      this.#setSelectedTab(tab);
+    this.#setSelectedTab(tab);
+
+    if (this.#hasTabSlotChangedOnce) {
+      this.#dispatchTabChange(tab, previousTab);
     }
   }
 
@@ -749,7 +751,7 @@ class TabGroup extends HTMLElement {
    * Used internally to set the selected tab when a tab is selected by a side effect,
    * eg. when a tabs and panels are added or removeda and there is a need to select a new tab.
    *
-   * @param {TabTrigger} tab - The tab to be selected.
+   * @param {TabTrigger | null} tab - The tab to be selected.
    */
   #setSelectedTab(tab) {
     this.#reset();
@@ -763,6 +765,8 @@ class TabGroup extends HTMLElement {
     if (panel) {
       panel.hidden = false;
     }
+
+    this.#selectedTab = tab;
   }
 
   /**
@@ -911,22 +915,30 @@ class TabGroup extends HTMLElement {
     }
 
     const panel = this.#panelForTab(tab);
-    const wasSelected = tab.selected;
 
     tab.remove();
-
-    if (wasSelected) {
-      this.dispatchEvent(
-        new CustomEvent('tab-hide', {
-          bubbles: true,
-          composed: true,
-          detail: { tab }
-        })
-      );
-    }
-
     panel?.remove();
   };
+
+  /**
+   * Dispatches an event when the selected tab changes.
+   *
+   * @param {TabTrigger | null} currentTab
+   * @param {TabTrigger | null} previousTab
+   */
+  #dispatchTabChange(currentTab, previousTab) {
+    if (currentTab === previousTab) {
+      return;
+    }
+
+    this.dispatchEvent(
+      new CustomEvent('tab-change', {
+        bubbles: true,
+        composed: true,
+        detail: { currentTab, previousTab }
+      })
+    );
+  }
 
   /**
    * Re-applies a property value that may have been set on the element
@@ -944,7 +956,7 @@ class TabGroup extends HTMLElement {
   #upgradeProperty(prop) {
     const instance = /** @type {HTMLElement & Record<string, unknown>} */ (this);
 
-    if (Object.prototype.hasOwnProperty.call(instance, prop)) {
+    if (Object.hasOwn(instance, prop)) {
       const value = instance[prop];
       delete instance[prop];
       instance[prop] = value;
@@ -952,10 +964,10 @@ class TabGroup extends HTMLElement {
   }
 
   /**
-   * Selects the tab at the given index.
-   * If the tab at the given index is disabled or already selected, this method does nothing.
+   * Selects the tab at the specified zero-based index.
+   * Does nothing if the index does not identify a selectable tab.
    *
-   * @param {number} index - The index of the tab to be selected.
+   * @param {number} index - The index of the tab to select.
    */
   selectTabByIndex(index) {
     const tabs = this.#allTabs();
@@ -968,16 +980,16 @@ class TabGroup extends HTMLElement {
 
   /**
    * Selects the given tab.
-   * If the given tab is disabled or already selected, this method does nothing.
+   * Does nothing if the tab is disabled, already selected, or does not belong to the group.
    *
-   * @param {TabTrigger} tab - The tab to be selected.
+   * @param {TabTrigger} tab - The tab to select.
    */
   selectTab(tab) {
-    const oldTab = this.#allTabs().find(t => t.selected);
-
     if (!tab || tab.disabled || tab.selected || !this.#allTabs().includes(tab)) {
       return;
     }
+
+    const previousTab = this.#selectedTab;
 
     this.#setSelectedTab(tab);
 
@@ -987,33 +999,17 @@ class TabGroup extends HTMLElement {
       tab.focus();
     });
 
-    if (oldTab) {
-      this.dispatchEvent(
-        new CustomEvent('tab-hide', {
-          bubbles: true,
-          composed: true,
-          detail: { tab: oldTab }
-        })
-      );
-    }
-
-    this.dispatchEvent(
-      new CustomEvent('tab-show', {
-        bubbles: true,
-        composed: true,
-        detail: { tab }
-      })
-    );
+    this.#dispatchTabChange(tab, previousTab);
   }
 
   /**
-   * Registers the tab group and its associated custom elements.
+   * Registers the tab group, trigger, and panel custom elements in the specified registry, unless already defined.
    *
-   * @param {object} [options]
-   * @param {string} [options.prefix=''] - Prefix for the custom element names.
-   * @param {CustomElementRegistry} [options.registry=customElements] - Registry in which to define the elements.
+   * @param {{prefix?: string, registry?: CustomElementRegistry}} [options] - Registration options.
    */
-  static define({ prefix = '', registry = customElements } = {}) {
+  static define(options = {}) {
+    const { prefix = '', registry = customElements } = options;
+
     /**
      * @param {string} tag
      * @returns {string}

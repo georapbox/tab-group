@@ -1,13 +1,4 @@
-import {
-  aTimeout,
-  elementUpdated,
-  expect,
-  fixture,
-  fixtureCleanup,
-  html,
-  oneEvent,
-  triggerFocusFor
-} from '@open-wc/testing';
+import { waitUntil, expect, fixture, fixtureCleanup, html, oneEvent, triggerFocusFor } from '@open-wc/testing';
 import { sendKeys } from '@web/test-runner-commands';
 import sinon from 'sinon';
 import { TabGroup } from '../src/tab-group.js';
@@ -42,11 +33,11 @@ describe('tab-group', () => {
     it('passes accessibility test', async () => {
       const el = await fixture(html`
         <tab-group>
-          <tab-trigger role="heading">Tab 1</tab-trigger>
+          <tab-trigger>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading" disabled>Tab 2</tab-trigger>
+          <tab-trigger disabled>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading" closable>Tab 3</tab-trigger>
+          <tab-trigger closable>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
         </tab-group>
       `);
@@ -56,75 +47,90 @@ describe('tab-group', () => {
 
     it('the tabs container should have role="tablist"', async () => {
       const el = await fixture(html`<tab-group></tab-group>`);
+
       const tabsContainer = el.shadowRoot.querySelector('.tab-group__tabs');
+
       expect(tabsContainer.getAttribute('role')).to.equal('tablist');
     });
 
     it('the tablist element should have aria-orientation="horizontal" when placement="top"', async () => {
       const el = await fixture(html`<tab-group placement="top"></tab-group>`);
+
       const tabsContainer = el.shadowRoot.querySelector('.tab-group__tabs');
+
       expect(tabsContainer.getAttribute('aria-orientation')).to.equal('horizontal');
     });
 
     it('the tablist element should have aria-orientation="horizontal" when placement="bottom"', async () => {
       const el = await fixture(html`<tab-group placement="bottom"></tab-group>`);
+
       const tabsContainer = el.shadowRoot.querySelector('.tab-group__tabs');
+
       expect(tabsContainer.getAttribute('aria-orientation')).to.equal('horizontal');
     });
 
     it('the tablist element should have aria-orientation="vertical" when placement="start"', async () => {
       const el = await fixture(html`<tab-group placement="start"></tab-group>`);
+
       const tabsContainer = el.shadowRoot.querySelector('.tab-group__tabs');
+
       expect(tabsContainer.getAttribute('aria-orientation')).to.equal('vertical');
     });
 
     it('the tablist element should have aria-orientation="vertical" when placement="end"', async () => {
       const el = await fixture(html`<tab-group placement="end"></tab-group>`);
+
       const tabsContainer = el.shadowRoot.querySelector('.tab-group__tabs');
+
       expect(tabsContainer.getAttribute('aria-orientation')).to.equal('vertical');
     });
 
     it('the selected tab should have aria-selected="true"', async () => {
       const el = await fixture(html`
         <tab-group>
-          <tab-trigger role="heading">Tab 1</tab-trigger>
+          <tab-trigger>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading" selected>Tab 2</tab-trigger>
+          <tab-trigger selected>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading">Tab 3</tab-trigger>
+          <tab-trigger>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
         </tab-group>
       `);
+
       const selectedTab = el.querySelector('tab-trigger[selected]');
+
       expect(selectedTab.getAttribute('aria-selected')).to.equal('true');
     });
 
     it('the selected tab should have tabindex="0"', async () => {
       const el = await fixture(html`
         <tab-group>
-          <tab-trigger role="heading">Tab 1</tab-trigger>
+          <tab-trigger>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading" selected>Tab 2</tab-trigger>
+          <tab-trigger selected>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading">Tab 3</tab-trigger>
+          <tab-trigger>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
         </tab-group>
       `);
+
       const selectedTab = el.querySelector('tab-trigger[selected]');
+
       expect(selectedTab.getAttribute('tabindex')).to.equal('0');
     });
 
     it('the non-selected tabs should have tabindex="-1"', async () => {
       const el = await fixture(html`
         <tab-group>
-          <tab-trigger role="heading" selected>Tab 1</tab-trigger>
+          <tab-trigger selected>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading">Tab 3</tab-trigger>
+          <tab-trigger>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
         </tab-group>
       `);
+
       const nonSelectedTabs = el.querySelectorAll('tab-trigger:not([selected])');
       nonSelectedTabs.forEach(tab => {
         expect(tab.getAttribute('tabindex')).to.equal('-1');
@@ -134,84 +140,109 @@ describe('tab-group', () => {
     it('the disabled tabs should have aria-disabled="true"', async () => {
       const el = await fixture(html`
         <tab-group>
-          <tab-trigger role="heading" disabled>Tab 1</tab-trigger>
+          <tab-trigger disabled>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
         </tab-group>
       `);
+
       const disabledTab = el.querySelector('tab-trigger[disabled]');
+
       expect(disabledTab.getAttribute('aria-disabled')).to.equal('true');
+    });
+
+    it('should not associate a tab with a panel if no valid panel exists', async () => {
+      const el = await fixture(html`
+        <tab-group>
+          <tab-trigger>Tab 1</tab-trigger>
+        </tab-group>
+      `);
+
+      const tab = el.querySelector('tab-trigger');
+
+      expect(tab.ariaControlsElements).to.be.empty;
     });
   });
 
   describe('attributes - properties', () => {
     it('reflects attribute "placement" to property "placement"', async () => {
       const el = await fixture(html`<tab-group placement="top"></tab-group>`);
+
       expect(el.placement).to.equal('top');
     });
 
     it('reflects property "placelement" to attribute "placement"', async () => {
       const el = await fixture(html`<tab-group></tab-group>`);
+
       el.placement = 'top';
-      await elementUpdated(el);
+
       expect(el.getAttribute('placement')).to.equal('top');
     });
 
     it('reflects attribute "no-scroll-controls" to property "noScrollControls"', async () => {
       const el = await fixture(html`<tab-group no-scroll-controls></tab-group>`);
+
       expect(el.noScrollControls).to.be.true;
     });
 
     it('reflects property "noScrollControls" to attribute "no-scroll-controls"', async () => {
       const el = await fixture(html`<tab-group></tab-group>`);
+
       el.noScrollControls = true;
-      await elementUpdated(el);
+
       expect(el).to.have.attribute('no-scroll-controls');
     });
 
     it('should remove attribute "no-scroll-controls" if property "noScrollControls" is false', async () => {
       const el = await fixture(html`<tab-group no-scroll-controls></tab-group>`);
+
       el.noScrollControls = false;
-      await elementUpdated(el);
+
       expect(el).to.not.have.attribute('no-scroll-controls');
     });
 
     it('reflects attribute "scroll-distance" to property "scrollDistance"', async () => {
       const el = await fixture(html`<tab-group scroll-distance="100"></tab-group>`);
+
       expect(el.scrollDistance).to.equal(100);
     });
 
     it('reflects property "scrollDistance" to attribute "scroll-distance"', async () => {
       const el = await fixture(html`<tab-group></tab-group>`);
+
       el.scrollDistance = 100;
-      await elementUpdated(el);
+
       expect(el.getAttribute('scroll-distance')).to.equal('100');
     });
 
     it('if "scrollDistance" property is falsy, it should be set to 200', async () => {
       const el = await fixture(html`<tab-group></tab-group>`);
+
       el.scrollDistance = null;
-      await elementUpdated(el);
+
       expect(el.scrollDistance).to.equal(200);
     });
 
     it('reflects attribute "activation" to property "activation"', async () => {
       const el = await fixture(html`<tab-group activation="manual"></tab-group>`);
+
       expect(el.activation).to.equal('manual');
     });
 
     it('reflects property "activation" to attribute "activation"', async () => {
       const el = await fixture(html`<tab-group></tab-group>`);
+
       el.activation = 'manual';
-      await elementUpdated(el);
+
       expect(el.getAttribute('activation')).to.equal('manual');
     });
 
     it('if "activation" property is falsy, it should be set to "auto"', async () => {
       const el = await fixture(html`<tab-group></tab-group>`);
+
       el.activation = null;
-      await elementUpdated(el);
+
       expect(el.activation).to.equal('auto');
     });
   });
@@ -219,20 +250,24 @@ describe('tab-group', () => {
   describe('slots', () => {
     it('should have "tab" slot', async () => {
       const el = await fixture(html`<tab-group></tab-group>`);
+
       const tabSlot = el.shadowRoot.querySelector('slot[name="tab"]');
+
       expect(tabSlot).to.exist;
     });
 
     it('should have "panel" slot', async () => {
       const el = await fixture(html`<tab-group></tab-group>`);
+
       const panelSlot = el.shadowRoot.querySelector('slot[name="panel"]');
+
       expect(panelSlot).to.exist;
     });
 
     it('should add "tab" and "panel" slot attributes to tabs and panels respectively if not provided by default', async () => {
       const el = await fixture(html`
         <tab-group>
-          <tab-trigger role="heading">Tab 1</tab-trigger>
+          <tab-trigger>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
         </tab-group>
       `);
@@ -245,13 +280,17 @@ describe('tab-group', () => {
   describe('CSS Parts', () => {
     it('should have "base" CSS part', async () => {
       const el = await fixture(html`<tab-group></tab-group>`);
+
       const base = el.shadowRoot.querySelector('[part="base"]');
+
       expect(base).to.exist;
     });
 
     it('should have "nav" CSS part', async () => {
       const el = await fixture(html`<tab-group></tab-group>`);
+
       const nav = el.shadowRoot.querySelector('[part*="nav"]');
+
       expect(nav).to.exist;
     });
 
@@ -259,15 +298,17 @@ describe('tab-group', () => {
       const el = await fixture(html`
         <!-- Small container to ensure nav is scrollable -->
         <tab-group style="width: 50px;">
-          <tab-trigger role="heading">Tab 1</tab-trigger>
+          <tab-trigger>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
         </tab-group>
       `);
-      await elementUpdated(el);
-      await aTimeout(100); // Wait for ResizeObserver
+
+      await waitUntil(() => el.shadowRoot.querySelector('[part*="nav--has-scroll-controls"]'));
+
       const nav = el.shadowRoot.querySelector('[part*="nav--has-scroll-controls"]');
+
       expect(nav).to.exist;
     });
 
@@ -275,56 +316,68 @@ describe('tab-group', () => {
       const el = await fixture(html`
         <!-- Small container to ensure nav is scrollable -->
         <tab-group no-scroll-controls style="width: 50px;">
-          <tab-trigger role="heading">Tab 1</tab-trigger>
+          <tab-trigger>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
         </tab-group>
       `);
-      await elementUpdated(el);
-      await aTimeout(100); // Wait for ResizeObserver
+
       const nav = el.shadowRoot.querySelector('[part*="nav--has-scroll-controls"]');
+
       expect(nav).to.not.exist;
     });
 
     it('should have "scroll-button" CSS part', async () => {
       const el = await fixture(html`<tab-group></tab-group>`);
+
       const scrollButton = el.shadowRoot.querySelector('[part*="scroll-button"]');
+
       expect(scrollButton).to.exist;
     });
 
     it('should have "scroll-button--start" CSS part', async () => {
       const el = await fixture(html`<tab-group></tab-group>`);
+
       const scrollButtonStart = el.shadowRoot.querySelector('[part*="scroll-button--start"]');
+
       expect(scrollButtonStart).to.exist;
     });
 
     it('should have "scroll-button--end" CSS part', async () => {
       const el = await fixture(html`<tab-group></tab-group>`);
+
       const scrollButtonEnd = el.shadowRoot.querySelector('[part*="scroll-button--end"]');
+
       expect(scrollButtonEnd).to.exist;
     });
 
     it('should have "scroll-button-icon" CSS part', async () => {
       const el = await fixture(html`<tab-group></tab-group>`);
+
       const scrollButtonIcon = el.shadowRoot.querySelector('[part*="scroll-button-icon"]');
+
       expect(scrollButtonIcon).to.exist;
     });
 
     it('should have "tabs" CSS part', async () => {
       const el = await fixture(html`<tab-group></tab-group>`);
+
       const tabs = el.shadowRoot.querySelector('[part*="tabs"]');
+
       expect(tabs).to.exist;
     });
 
     it('should have "panels" CSS part', async () => {
       const el = await fixture(html`<tab-group></tab-group>`);
+
       const panels = el.shadowRoot.querySelector('[part*="panels"]');
+
       expect(panels).to.exist;
     });
   });
 
-  describe('basic functionality', () => {
+  describe('tab behavior', () => {
     it('should be hidden if no tabs', async () => {
       const el = await fixture(html`<tab-group></tab-group>`);
 
@@ -334,9 +387,9 @@ describe('tab-group', () => {
     it('should display 2 tabs and 2 panels', async () => {
       const el = await fixture(html`
         <tab-group>
-          <tab-trigger role="heading">Tab 1</tab-trigger>
+          <tab-trigger>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
         </tab-group>
       `);
@@ -348,9 +401,9 @@ describe('tab-group', () => {
     it('should select the first tab if no tab is selected', async () => {
       const el = await fixture(html`
         <tab-group>
-          <tab-trigger role="heading">Tab 1</tab-trigger>
+          <tab-trigger>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
         </tab-group>
       `);
@@ -361,9 +414,9 @@ describe('tab-group', () => {
     it('should select the second tab if the second tab is selected', async () => {
       const el = await fixture(html`
         <tab-group>
-          <tab-trigger role="heading">Tab 1</tab-trigger>
+          <tab-trigger>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading" selected>Tab 2</tab-trigger>
+          <tab-trigger selected>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
         </tab-group>
       `);
@@ -374,11 +427,11 @@ describe('tab-group', () => {
     it('should hide panels if their tabs are not selected', async () => {
       const el = await fixture(html`
         <tab-group>
-          <tab-trigger role="heading" selected>Tab 1</tab-trigger>
+          <tab-trigger selected>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading">Tab 3</tab-trigger>
+          <tab-trigger>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
         </tab-group>
       `);
@@ -391,15 +444,14 @@ describe('tab-group', () => {
     it('should select tab on click', async () => {
       const el = await fixture(html`
         <tab-group>
-          <tab-trigger role="heading" selected>Tab 1</tab-trigger>
+          <tab-trigger selected>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
         </tab-group>
       `);
 
       el.querySelectorAll('tab-trigger')[1].click();
-      await elementUpdated(el);
 
       expect(el.querySelectorAll('tab-trigger')[0].selected).to.be.false;
       expect(el.querySelectorAll('tab-panel')[0].hidden).to.be.true;
@@ -411,15 +463,14 @@ describe('tab-group', () => {
     it('should not select tab on click if disabled', async () => {
       const el = await fixture(html`
         <tab-group>
-          <tab-trigger role="heading" selected>Tab 1</tab-trigger>
+          <tab-trigger selected>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading" disabled>Tab 2</tab-trigger>
+          <tab-trigger disabled>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
         </tab-group>
       `);
 
       el.querySelectorAll('tab-trigger')[1].click();
-      await elementUpdated(el);
 
       expect(el.querySelectorAll('tab-trigger')[0].selected).to.be.true;
       expect(el.querySelectorAll('tab-panel')[0].hidden).to.be.false;
@@ -431,14 +482,12 @@ describe('tab-group', () => {
     it('should select a tab when calling "selectTab" method', async () => {
       const el = await fixture(html`
         <tab-group>
-          <tab-trigger role="heading" selected>Tab 1</tab-trigger>
+          <tab-trigger selected>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
         </tab-group>
       `);
-
-      await elementUpdated(el);
 
       el.selectTab(el.querySelectorAll('tab-trigger')[1]);
 
@@ -452,14 +501,12 @@ describe('tab-group', () => {
     it('should not select a tab when calling "selectTab" method if tab is disabled', async () => {
       const el = await fixture(html`
         <tab-group>
-          <tab-trigger role="heading" selected>Tab 1</tab-trigger>
+          <tab-trigger selected>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading" disabled>Tab 2</tab-trigger>
+          <tab-trigger disabled>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
         </tab-group>
       `);
-
-      await elementUpdated(el);
 
       el.selectTab(el.querySelectorAll('tab-trigger')[1]);
 
@@ -473,14 +520,12 @@ describe('tab-group', () => {
     it('should select a tab when calling "selectTabByIndex" method', async () => {
       const el = await fixture(html`
         <tab-group>
-          <tab-trigger role="heading" selected>Tab 1</tab-trigger>
+          <tab-trigger selected>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
         </tab-group>
       `);
-
-      await elementUpdated(el);
 
       el.selectTabByIndex(1);
 
@@ -494,14 +539,12 @@ describe('tab-group', () => {
     it('should not select a tab when calling "selectTabByIndex" method if tab is disabled', async () => {
       const el = await fixture(html`
         <tab-group>
-          <tab-trigger role="heading" selected>Tab 1</tab-trigger>
+          <tab-trigger selected>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading" disabled>Tab 2</tab-trigger>
+          <tab-trigger disabled>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
         </tab-group>
       `);
-
-      await elementUpdated(el);
 
       el.selectTabByIndex(1);
 
@@ -515,11 +558,11 @@ describe('tab-group', () => {
     it('should select the first non-disabled tab if a tab is disabled but also selected', async () => {
       const el = await fixture(html`
         <tab-group>
-          <tab-trigger role="heading" disabled selected>Tab 1</tab-trigger>
+          <tab-trigger disabled selected>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading">Tab 3</tab-trigger>
+          <tab-trigger>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
         </tab-group>
       `);
@@ -532,11 +575,11 @@ describe('tab-group', () => {
     it('should remove a tab and its panel when clicking on the close button', async () => {
       const el = await fixture(html`
         <tab-group>
-          <tab-trigger role="heading" selected>Tab 1</tab-trigger>
+          <tab-trigger selected>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading" closable>Tab 2</tab-trigger>
+          <tab-trigger closable>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading">Tab 3</tab-trigger>
+          <tab-trigger>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
         </tab-group>
       `);
@@ -555,13 +598,13 @@ describe('tab-group', () => {
     it('should cycle through tabs using "Right" arrow keys when activation="auto" and placement="top"', async () => {
       const el = await fixture(html`
         <tab-group activation="auto" placement="top">
-          <tab-trigger role="heading" selected>Tab 1</tab-trigger>
+          <tab-trigger selected>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading" disabled>Tab 3</tab-trigger>
+          <tab-trigger disabled>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
-          <tab-trigger role="heading">Tab 4</tab-trigger>
+          <tab-trigger>Tab 4</tab-trigger>
           <tab-panel>Panel 4</tab-panel>
         </tab-group>
       `);
@@ -594,13 +637,13 @@ describe('tab-group', () => {
     it('should not cycle through tabs using "Right" arrow keys when activation="auto", placement="top" and noTabCycle=true', async () => {
       const el = await fixture(html`
         <tab-group activation="auto" placement="top" no-tab-cycling>
-          <tab-trigger role="heading" selected>Tab 1</tab-trigger>
+          <tab-trigger selected>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading" disabled>Tab 3</tab-trigger>
+          <tab-trigger disabled>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
-          <tab-trigger role="heading">Tab 4</tab-trigger>
+          <tab-trigger>Tab 4</tab-trigger>
           <tab-panel>Panel 4</tab-panel>
         </tab-group>
       `);
@@ -633,13 +676,13 @@ describe('tab-group', () => {
     it('should cycle through tabs using "Down" arrow keys when activation="auto" and placement="start"', async () => {
       const el = await fixture(html`
         <tab-group activation="auto" placement="start">
-          <tab-trigger role="heading" selected>Tab 1</tab-trigger>
+          <tab-trigger selected>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading" disabled>Tab 3</tab-trigger>
+          <tab-trigger disabled>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
-          <tab-trigger role="heading">Tab 4</tab-trigger>
+          <tab-trigger>Tab 4</tab-trigger>
           <tab-panel>Panel 4</tab-panel>
         </tab-group>
       `);
@@ -672,13 +715,13 @@ describe('tab-group', () => {
     it('should not cycle through tabs using "Down" arrow keys when activation="auto", placement="start" and noTabCycling=true', async () => {
       const el = await fixture(html`
         <tab-group activation="auto" placement="start" no-tab-cycling>
-          <tab-trigger role="heading" selected>Tab 1</tab-trigger>
+          <tab-trigger selected>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading" disabled>Tab 3</tab-trigger>
+          <tab-trigger disabled>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
-          <tab-trigger role="heading">Tab 4</tab-trigger>
+          <tab-trigger>Tab 4</tab-trigger>
           <tab-panel>Panel 4</tab-panel>
         </tab-group>
       `);
@@ -711,13 +754,13 @@ describe('tab-group', () => {
     it('should cycle through tabs using "Right" arrow keys when activation="manual" and placement="top"', async () => {
       const el = await fixture(html`
         <tab-group activation="manual" placement="top">
-          <tab-trigger role="heading" selected>Tab 1</tab-trigger>
+          <tab-trigger selected>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading" disabled>Tab 3</tab-trigger>
+          <tab-trigger disabled>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
-          <tab-trigger role="heading">Tab 4</tab-trigger>
+          <tab-trigger>Tab 4</tab-trigger>
           <tab-panel>Panel 4</tab-panel>
         </tab-group>
       `);
@@ -753,13 +796,13 @@ describe('tab-group', () => {
     it('should not cycle through tabs using "Right" arrow keys when activation="manual", placement="top" and noTabCycling=true', async () => {
       const el = await fixture(html`
         <tab-group activation="manual" placement="top" no-tab-cycling>
-          <tab-trigger role="heading" selected>Tab 1</tab-trigger>
+          <tab-trigger selected>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading" disabled>Tab 3</tab-trigger>
+          <tab-trigger disabled>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
-          <tab-trigger role="heading">Tab 4</tab-trigger>
+          <tab-trigger>Tab 4</tab-trigger>
           <tab-panel>Panel 4</tab-panel>
         </tab-group>
       `);
@@ -800,13 +843,13 @@ describe('tab-group', () => {
     it('should cycle through tabs using "Down" arrow keys when activation="manual" and placement="start"', async () => {
       const el = await fixture(html`
         <tab-group activation="manual" placement="start">
-          <tab-trigger role="heading" selected>Tab 1</tab-trigger>
+          <tab-trigger selected>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading" disabled>Tab 3</tab-trigger>
+          <tab-trigger disabled>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
-          <tab-trigger role="heading">Tab 4</tab-trigger>
+          <tab-trigger>Tab 4</tab-trigger>
           <tab-panel>Panel 4</tab-panel>
         </tab-group>
       `);
@@ -842,13 +885,13 @@ describe('tab-group', () => {
     it('should not cycle through tabs using "Down" arrow keys when activation="manual", placement="start" and noTabCycling=true', async () => {
       const el = await fixture(html`
         <tab-group activation="manual" placement="start" no-tab-cycling>
-          <tab-trigger role="heading" selected>Tab 1</tab-trigger>
+          <tab-trigger selected>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading" disabled>Tab 3</tab-trigger>
+          <tab-trigger disabled>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
-          <tab-trigger role="heading">Tab 4</tab-trigger>
+          <tab-trigger>Tab 4</tab-trigger>
           <tab-panel>Panel 4</tab-panel>
         </tab-group>
       `);
@@ -889,13 +932,13 @@ describe('tab-group', () => {
     it('should cycle through tabs using "Left" arrow keys when activation="auto" and placement="top"', async () => {
       const el = await fixture(html`
         <tab-group activation="auto" placement="top">
-          <tab-trigger role="heading">Tab 1</tab-trigger>
+          <tab-trigger>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading" disabled>Tab 3</tab-trigger>
+          <tab-trigger disabled>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
-          <tab-trigger role="heading" selected>Tab 4</tab-trigger>
+          <tab-trigger selected>Tab 4</tab-trigger>
           <tab-panel>Panel 4</tab-panel>
         </tab-group>
       `);
@@ -928,13 +971,13 @@ describe('tab-group', () => {
     it('should not cycle through tabs using "Left" arrow keys when activation="auto", placement="top" and noTabCycling=true', async () => {
       const el = await fixture(html`
         <tab-group activation="auto" placement="top" no-tab-cycling>
-          <tab-trigger role="heading">Tab 1</tab-trigger>
+          <tab-trigger>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading" disabled>Tab 3</tab-trigger>
+          <tab-trigger disabled>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
-          <tab-trigger role="heading" selected>Tab 4</tab-trigger>
+          <tab-trigger selected>Tab 4</tab-trigger>
           <tab-panel>Panel 4</tab-panel>
         </tab-group>
       `);
@@ -967,13 +1010,13 @@ describe('tab-group', () => {
     it('should cycle through tabs using "Up" arrow keys when activation="auto" and placement="start"', async () => {
       const el = await fixture(html`
         <tab-group activation="auto" placement="start">
-          <tab-trigger role="heading">Tab 1</tab-trigger>
+          <tab-trigger>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading" disabled>Tab 3</tab-trigger>
+          <tab-trigger disabled>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
-          <tab-trigger role="heading" selected>Tab 4</tab-trigger>
+          <tab-trigger selected>Tab 4</tab-trigger>
           <tab-panel>Panel 4</tab-panel>
         </tab-group>
       `);
@@ -1006,13 +1049,13 @@ describe('tab-group', () => {
     it('should not cycle through tabs using "Up" arrow keys when activation="auto", placement="start" and noTabCycling=true', async () => {
       const el = await fixture(html`
         <tab-group activation="auto" placement="start" no-tab-cycling>
-          <tab-trigger role="heading">Tab 1</tab-trigger>
+          <tab-trigger>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading" disabled>Tab 3</tab-trigger>
+          <tab-trigger disabled>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
-          <tab-trigger role="heading" selected>Tab 4</tab-trigger>
+          <tab-trigger selected>Tab 4</tab-trigger>
           <tab-panel>Panel 4</tab-panel>
         </tab-group>
       `);
@@ -1045,13 +1088,13 @@ describe('tab-group', () => {
     it('should cycle through tabs using "Left" arrow keys when activation="manual" and placement="top"', async () => {
       const el = await fixture(html`
         <tab-group activation="manual" placement="top">
-          <tab-trigger role="heading">Tab 1</tab-trigger>
+          <tab-trigger>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading" disabled>Tab 3</tab-trigger>
+          <tab-trigger disabled>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
-          <tab-trigger role="heading" selected>Tab 4</tab-trigger>
+          <tab-trigger selected>Tab 4</tab-trigger>
           <tab-panel>Panel 4</tab-panel>
         </tab-group>
       `);
@@ -1087,13 +1130,13 @@ describe('tab-group', () => {
     it('should not cycle through tabs using "Left" arrow keys when activation="manual", placement="top" and noTabCycling=true', async () => {
       const el = await fixture(html`
         <tab-group activation="manual" placement="top" no-tab-cycling>
-          <tab-trigger role="heading">Tab 1</tab-trigger>
+          <tab-trigger>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading" disabled>Tab 3</tab-trigger>
+          <tab-trigger disabled>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
-          <tab-trigger role="heading" selected>Tab 4</tab-trigger>
+          <tab-trigger selected>Tab 4</tab-trigger>
           <tab-panel>Panel 4</tab-panel>
         </tab-group>
       `);
@@ -1134,13 +1177,13 @@ describe('tab-group', () => {
     it('should cycle through tabs using "Up" arrow keys when activation="manual" and placement="start"', async () => {
       const el = await fixture(html`
         <tab-group activation="manual" placement="start">
-          <tab-trigger role="heading">Tab 1</tab-trigger>
+          <tab-trigger>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading" disabled>Tab 3</tab-trigger>
+          <tab-trigger disabled>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
-          <tab-trigger role="heading" selected>Tab 4</tab-trigger>
+          <tab-trigger selected>Tab 4</tab-trigger>
           <tab-panel>Panel 4</tab-panel>
         </tab-group>
       `);
@@ -1176,13 +1219,13 @@ describe('tab-group', () => {
     it('should not cycle through tabs using "Up" arrow keys when activation="manual", placement="start" and noTabCycling=true', async () => {
       const el = await fixture(html`
         <tab-group activation="manual" placement="start" no-tab-cycling>
-          <tab-trigger role="heading">Tab 1</tab-trigger>
+          <tab-trigger>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading" disabled>Tab 3</tab-trigger>
+          <tab-trigger disabled>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
-          <tab-trigger role="heading" selected>Tab 4</tab-trigger>
+          <tab-trigger selected>Tab 4</tab-trigger>
           <tab-panel>Panel 4</tab-panel>
         </tab-group>
       `);
@@ -1223,15 +1266,15 @@ describe('tab-group', () => {
     it('should select the first and last tab when pressing "Home" and "End" keys respectively', async () => {
       const el = await fixture(html`
         <tab-group>
-          <tab-trigger role="heading">Tab 1</tab-trigger>
+          <tab-trigger>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading" selected>Tab 3</tab-trigger>
+          <tab-trigger selected>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
-          <tab-trigger role="heading">Tab 4</tab-trigger>
+          <tab-trigger>Tab 4</tab-trigger>
           <tab-panel>Panel 4</tab-panel>
-          <tab-trigger role="heading">Tab 5</tab-trigger>
+          <tab-trigger>Tab 5</tab-trigger>
           <tab-panel>Panel 5</tab-panel>
         </tab-group>
       `);
@@ -1255,15 +1298,15 @@ describe('tab-group', () => {
     it('should select the first and last non-disabled tabs when pressing "Home" and "End" keys respectively', async () => {
       const el = await fixture(html`
         <tab-group>
-          <tab-trigger role="heading" disabled>Tab 1</tab-trigger>
+          <tab-trigger disabled>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading" selected>Tab 3</tab-trigger>
+          <tab-trigger selected>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
-          <tab-trigger role="heading">Tab 4</tab-trigger>
+          <tab-trigger>Tab 4</tab-trigger>
           <tab-panel>Panel 4</tab-panel>
-          <tab-trigger role="heading" disabled>Tab 5</tab-trigger>
+          <tab-trigger disabled>Tab 5</tab-trigger>
           <tab-panel>Panel 5</tab-panel>
         </tab-group>
       `);
@@ -1289,15 +1332,15 @@ describe('tab-group', () => {
     it('should focus on the first and last non-disabled tabs when pressing "Home" and "End" keys respectively with activation "manual"', async () => {
       const el = await fixture(html`
         <tab-group activation="manual">
-          <tab-trigger role="heading" disabled>Tab 1</tab-trigger>
+          <tab-trigger disabled>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading" selected>Tab 3</tab-trigger>
+          <tab-trigger selected>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
-          <tab-trigger role="heading">Tab 4</tab-trigger>
+          <tab-trigger>Tab 4</tab-trigger>
           <tab-panel>Panel 4</tab-panel>
-          <tab-trigger role="heading" disabled>Tab 5</tab-trigger>
+          <tab-trigger disabled>Tab 5</tab-trigger>
           <tab-panel>Panel 5</tab-panel>
         </tab-group>
       `);
@@ -1325,11 +1368,11 @@ describe('tab-group', () => {
     it('should select a tab when focusing on it and pressing "Enter" or "Space" keys', async () => {
       const el = await fixture(html`
         <tab-group>
-          <tab-trigger role="heading" selected>Tab 1</tab-trigger>
+          <tab-trigger selected>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading">Tab 3</tab-trigger>
+          <tab-trigger>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
         </tab-group>
       `);
@@ -1356,11 +1399,11 @@ describe('tab-group', () => {
     it('should ignore any other key press', async () => {
       const el = await fixture(html`
         <tab-group>
-          <tab-trigger role="heading">Tab 1</tab-trigger>
+          <tab-trigger>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading">Tab 3</tab-trigger>
+          <tab-trigger>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
         </tab-group>
       `);
@@ -1380,11 +1423,11 @@ describe('tab-group', () => {
     it('test navigation with direcionality set to RTL', async () => {
       const el = await fixture(html`
         <tab-group dir="rtl">
-          <tab-trigger role="heading">Tab 1</tab-trigger>
+          <tab-trigger>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
+          <tab-trigger>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading">Tab 3</tab-trigger>
+          <tab-trigger>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
         </tab-group>
       `);
@@ -1424,11 +1467,11 @@ describe('tab-group', () => {
     it('should display scroll buttons if tabs overflow', async () => {
       const el = await fixture(html`
         <tab-group style="width: 100px;">
-          <tab-trigger role="heading" selected>Tab 1</tab-trigger>
+          <tab-trigger selected>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading" closable>Tab 2</tab-trigger>
+          <tab-trigger closable>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading">Tab 3</tab-trigger>
+          <tab-trigger>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
         </tab-group>
       `);
@@ -1442,11 +1485,11 @@ describe('tab-group', () => {
     it('should not display scroll buttons if tabs overflow when "no-scroll-controls" is set', async () => {
       const el = await fixture(html`
         <tab-group no-scroll-controls style="width: 100px;">
-          <tab-trigger role="heading" selected>Tab 1</tab-trigger>
+          <tab-trigger selected>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading" closable>Tab 2</tab-trigger>
+          <tab-trigger closable>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading">Tab 3</tab-trigger>
+          <tab-trigger>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
         </tab-group>
       `);
@@ -1457,103 +1500,129 @@ describe('tab-group', () => {
 
     it('should scroll tabs on scroll button click', async () => {
       const el = await fixture(html`
-        <tab-group style="width: 100px; --scroll-behavior: auto;">
-          <tab-trigger role="heading" selected>Tab 1</tab-trigger>
+        <tab-group style="width: 100px; --tabs-scroll-behavior: auto;">
+          <tab-trigger selected>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading" closable>Tab 2</tab-trigger>
+          <tab-trigger closable>Tab 2</tab-trigger>
           <tab-panel>Panel 2</tab-panel>
-          <tab-trigger role="heading">Tab 3</tab-trigger>
+          <tab-trigger>Tab 3</tab-trigger>
           <tab-panel>Panel 3</tab-panel>
         </tab-group>
       `);
 
       const scrollEndButton = el.shadowRoot.querySelector('.tab-group__scroll-button--end');
-      scrollEndButton.click();
-      await aTimeout(250); // Wait for scroll to finish.
       const tabsContainer = el.shadowRoot.querySelector('.tab-group__tabs');
+
+      scrollEndButton.click();
+
       expect(tabsContainer.scrollLeft).to.be.greaterThan(0);
     });
   });
 
   describe('custom events', () => {
-    it('should fire "tab-show" event when tab is shown', async () => {
-      const el = await fixture(html`
-        <tab-group>
-          <tab-trigger role="heading" selected>Tab 1</tab-trigger>
-          <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
-          <tab-panel>Panel 2</tab-panel>
-        </tab-group>
-      `);
+    describe('custom events', () => {
+      it('should fire "tab-change" event when the selected tab changes', async () => {
+        const el = await fixture(html`
+          <tab-group>
+            <tab-trigger selected>Tab 1</tab-trigger>
+            <tab-panel>Panel 1</tab-panel>
+            <tab-trigger>Tab 2</tab-trigger>
+            <tab-panel>Panel 2</tab-panel>
+          </tab-group>
+        `);
 
-      const secondTab = el.querySelectorAll('tab-trigger')[1];
-      const listener = oneEvent(el, 'tab-show');
-      secondTab.click();
-      const { detail } = await listener;
-      expect(detail).to.deep.equal({ tab: secondTab });
-    });
+        const [firstTab, secondTab] = el.querySelectorAll('tab-trigger');
+        const listener = oneEvent(el, 'tab-change');
 
-    it('should fire "tab-hide" event when tab is hidden', async () => {
-      const el = await fixture(html`
-        <tab-group>
-          <tab-trigger role="heading" selected>Tab 1</tab-trigger>
-          <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading">Tab 2</tab-trigger>
-          <tab-panel>Panel 2</tab-panel>
-        </tab-group>
-      `);
+        secondTab.click();
 
-      const [firstTab, secondTab] = el.querySelectorAll('tab-trigger');
-      const listener = oneEvent(el, 'tab-hide');
-      secondTab.click();
-      const { detail } = await listener;
-      expect(detail).to.deep.equal({ tab: firstTab });
-    });
+        const { detail } = await listener;
 
-    it('should fire "tab-hide" event when tab is hidden if tab is closed by user and is currently selected', async () => {
-      const el = await fixture(html`
-        <tab-group>
-          <tab-trigger role="heading">Tab 1</tab-trigger>
-          <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading" selected closable>Tab 2</tab-trigger>
-          <tab-panel>Panel 2</tab-panel>
-        </tab-group>
-      `);
+        expect(detail.currentTab).to.equal(secondTab);
+        expect(detail.previousTab).to.equal(firstTab);
+      });
 
-      const spy = sinon.spy();
-      el.addEventListener('tab-hide', spy);
-      el.querySelectorAll('tab-trigger')[1].shadowRoot.querySelector('.tab__close').click();
-      sinon.assert.calledOnce(spy);
-    });
+      it('should fire "tab-change" event when the selected tab is closed', async () => {
+        const el = await fixture(html`
+          <tab-group>
+            <tab-trigger>Tab 1</tab-trigger>
+            <tab-panel>Panel 1</tab-panel>
+            <tab-trigger selected closable>Tab 2</tab-trigger>
+            <tab-panel>Panel 2</tab-panel>
+          </tab-group>
+        `);
 
-    it('should not fire "tab-hide" event when tab is hidden if tab is closed by user and is not currently selected', async () => {
-      const el = await fixture(html`
-        <tab-group>
-          <tab-trigger role="heading" selected>Tab 1</tab-trigger>
-          <tab-panel>Panel 1</tab-panel>
-          <tab-trigger role="heading" closable>Tab 2</tab-trigger>
-          <tab-panel>Panel 2</tab-panel>
-        </tab-group>
-      `);
+        const [firstTab, secondTab] = el.querySelectorAll('tab-trigger');
+        const listener = oneEvent(el, 'tab-change');
 
-      const spy = sinon.spy();
-      el.addEventListener('tab-hide', spy);
-      el.querySelectorAll('tab-trigger')[1].shadowRoot.querySelector('.tab__close').click();
-      sinon.assert.notCalled(spy);
-    });
-  });
+        secondTab.shadowRoot.querySelector('.tab__close').click();
 
-  describe('errors', () => {
-    it('should log an error if a tab is not a sibling of a tab-panel element', async () => {
-      const el = await fixture(html`
-        <tab-group>
-          <tab-trigger role="heading">Tab 1</tab-trigger>
-        </tab-group>
-      `);
+        const { detail } = await listener;
 
-      const tab = el.querySelector('tab-trigger');
+        expect(detail.currentTab).to.equal(firstTab);
+        expect(detail.previousTab).to.equal(secondTab);
+      });
 
-      sinon.assert.calledOnceWithExactly(console.error, 'Tab trigger must be followed by a tab panel:', tab);
+      it('should not fire "tab-change" event when an unselected tab is closed', async () => {
+        const el = await fixture(html`
+          <tab-group>
+            <tab-trigger selected>Tab 1</tab-trigger>
+            <tab-panel>Panel 1</tab-panel>
+            <tab-trigger closable>Tab 2</tab-trigger>
+            <tab-panel>Panel 2</tab-panel>
+          </tab-group>
+        `);
+
+        const secondTab = el.querySelectorAll('tab-trigger')[1];
+        const tabSlot = el.shadowRoot.querySelector('slot[name="tab"]');
+        const slotChanged = oneEvent(tabSlot, 'slotchange');
+        const spy = sinon.spy();
+
+        el.addEventListener('tab-change', spy);
+
+        secondTab.shadowRoot.querySelector('.tab__close').click();
+
+        await slotChanged;
+
+        sinon.assert.notCalled(spy);
+      });
+
+      it('should fire "tab-change" event with a null current tab when the last tab is closed', async () => {
+        const el = await fixture(html`
+          <tab-group>
+            <tab-trigger selected closable>Tab 1</tab-trigger>
+            <tab-panel>Panel 1</tab-panel>
+          </tab-group>
+        `);
+
+        const tab = el.querySelector('tab-trigger');
+        const listener = oneEvent(el, 'tab-change');
+
+        tab.shadowRoot.querySelector('.tab__close').click();
+
+        const { detail } = await listener;
+
+        expect(detail.currentTab).to.be.null;
+        expect(detail.previousTab).to.equal(tab);
+      });
+
+      it('should fire "tab-close" event when a closable tab is closed', async () => {
+        const el = await fixture(html`
+          <tab-group>
+            <tab-trigger closable>Tab 1</tab-trigger>
+            <tab-panel>Panel 1</tab-panel>
+          </tab-group>
+        `);
+
+        const tab = el.querySelector('tab-trigger');
+        const listener = oneEvent(el, 'tab-close');
+
+        tab.shadowRoot.querySelector('.tab__close').click();
+
+        const { detail } = await listener;
+
+        expect(detail.tab).to.equal(tab);
+      });
     });
   });
 });

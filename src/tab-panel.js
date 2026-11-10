@@ -32,15 +32,17 @@ template.innerHTML = /* html */ `
 `;
 
 /**
- * @summary This is a panel for a `<tab-group>` tab panel.
+ * Represents the content associated with a tab trigger.
+ * Its visibility is managed by the tab group based on the selected tab.
+ *
  * @documentation https://github.com/georapbox/tab-group
  *
  * @tagname tab-panel
  * @extends HTMLElement
  *
- * @csspart base - The component's base wrapper.
+ * @slot - The content displayed inside the tab panel.
  *
- * @slot - The content of the tab panel.
+ * @csspart base - The tab panel's base wrapper.
  */
 class TabPanel extends HTMLElement {
   /** @type {boolean} */
@@ -49,8 +51,10 @@ class TabPanel extends HTMLElement {
   constructor() {
     super();
 
-    if (!this.shadowRoot) {
-      const shadowRoot = this.attachShadow({ mode: 'open' });
+    let shadowRoot = this.shadowRoot;
+
+    if (!shadowRoot) {
+      shadowRoot = this.attachShadow({ mode: 'open' });
       shadowRoot.appendChild(template.content.cloneNode(true));
     }
   }

@@ -61,34 +61,29 @@ template.innerHTML = /* html */ `
 `;
 
 /**
- * @summary This is a tab for a <tab-group> tab panel. `<tab-trigger>` should always be used with `role=heading` in the markup so that the semantics remain useable when JavaScript is failing.
+ * Represents an individual tab used to select and display its associated tab panel.
+ *
  * @documentation https://github.com/georapbox/tab-group
  *
  * @tagname tab-trigger
  * @extends HTMLElement
  *
- * @property {boolean} selected - Whether the tab is selected.
- * @property {boolean} disabled - Whether the tab is disabled.
- * @property {boolean} closable - Whether the tab is closable.
+ * @slot - The visible content of the tab.
  *
- * @attribute selected - Reflects the selected property.
- * @attribute disabled - Reflects the disabled property.
- * @attribute closable - Reflects the closable property.
+ * @csspart base - The tab's base wrapper.
+ * @csspart close-tab - The close control, when the tab is closable.
+ * @csspart close-tab-icon - The icon inside the close control.
  *
- * @csspart base - The component's base wrapper.
- * @csspart close-tab - The close button.
- * @csspart close-tab-icon - The close button icon.
- *
- * @slot - The tab's content.
- *
- * @event tab-close - Dispatched when the tab's close button is clicked.
+ * @event {CustomEvent} tab-close - Dispatched when the close control of a closable tab is clicked.
  */
 class TabTrigger extends HTMLElement {
   constructor() {
     super();
 
-    if (!this.shadowRoot) {
-      const shadowRoot = this.attachShadow({ mode: 'open' });
+    let shadowRoot = this.shadowRoot;
+
+    if (!shadowRoot) {
+      shadowRoot = this.attachShadow({ mode: 'open' });
       shadowRoot.appendChild(template.content.cloneNode(true));
     }
   }
@@ -146,9 +141,12 @@ class TabTrigger extends HTMLElement {
   }
 
   /**
-   * @type {boolean} - Whether the tab is selected.
+   * Indicates whether the tab is selected.
+   *
+   * @type {boolean}
+   * @attribute selected
+   * @reflect
    * @default false
-   * @attribute selected - Reflects the selected property.
    */
   get selected() {
     return this.hasAttribute('selected');
@@ -159,9 +157,12 @@ class TabTrigger extends HTMLElement {
   }
 
   /**
-   * @type {boolean} - Whether the tab is disabled.
+   * Prevents the tab from being selected.
+   *
+   * @type {boolean}
+   * @attribute disabled
+   * @reflect
    * @default false
-   * @attribute disabled - Reflects the disabled property.
    */
   get disabled() {
     return this.hasAttribute('disabled');
@@ -172,9 +173,12 @@ class TabTrigger extends HTMLElement {
   }
 
   /**
-   * @type {boolean} - Whether the tab is closable.
+   * Adds a close control that allows the tab and its associated panel to be removed.
+   *
+   * @type {boolean}
+   * @attribute closable
+   * @reflect
    * @default false
-   * @attribute closable - Reflects the closable property.
    */
   get closable() {
     return this.hasAttribute('closable');
@@ -217,7 +221,7 @@ class TabTrigger extends HTMLElement {
   #upgradeProperty(prop) {
     const instance = /** @type {HTMLElement & Record<string, unknown>} */ (this);
 
-    if (Object.prototype.hasOwnProperty.call(instance, prop)) {
+    if (Object.hasOwn(instance, prop)) {
       const value = instance[prop];
       delete instance[prop];
       instance[prop] = value;
