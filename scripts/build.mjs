@@ -1,10 +1,8 @@
-import fs from 'fs/promises';
+import { copyFile, readFile } from 'node:fs/promises';
 import * as esbuild from 'esbuild';
 
-const PACKAGE_NAME = 'tab-group';
-
 const readPkg = async () => {
-  return JSON.parse(await fs.readFile(new URL('../package.json', import.meta.url)));
+  return JSON.parse(await readFile(new URL('../package.json', import.meta.url)));
 };
 
 const pkg = await readPkg();
@@ -20,7 +18,7 @@ const makeBanner = pkg => `/*!
  */`;
 
 await esbuild.build({
-  entryPoints: [`src/${PACKAGE_NAME}.js`],
+  entryPoints: ['src/tab-group.js'],
   bundle: true,
   minify: true,
   sourcemap: true,
@@ -31,4 +29,4 @@ await esbuild.build({
   }
 });
 
-await fs.copyFile(`src/${PACKAGE_NAME}-defined.js`, `dist/${PACKAGE_NAME}-defined.js`);
+await copyFile('src/tab-group-defined.js', 'dist/tab-group-defined.js');

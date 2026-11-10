@@ -1,11 +1,9 @@
-import fs from 'fs/promises';
+import { copyFile, mkdir } from 'node:fs/promises';
 import { styleText } from 'node:util';
 import * as esbuild from 'esbuild';
 
-const PACKAGE_NAME = 'tab-group';
-
 const ctx = await esbuild.context({
-  entryPoints: [`src/${PACKAGE_NAME}.js`],
+  entryPoints: ['src/tab-group.js'],
   bundle: true,
   sourcemap: true,
   format: 'esm',
@@ -35,6 +33,6 @@ const ctx = await esbuild.context({
   ]
 });
 
-await fs.mkdir('dist', { recursive: true });
-await fs.copyFile(`src/${PACKAGE_NAME}-defined.js`, `dist/${PACKAGE_NAME}-defined.js`);
+await mkdir('dist', { recursive: true });
+await copyFile('src/tab-group-defined.js', 'dist/tab-group-defined.js');
 await ctx.watch();
