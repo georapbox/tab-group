@@ -5,7 +5,7 @@
 [license]: https://github.com/georapbox/tab-group/blob/main/LICENSE
 [changelog]: https://github.com/georapbox/tab-group/blob/main/CHANGELOG.md
 
-# `<tab-group>`
+# &lt;tab-group&gt;
 
 A set of three custom elements for creating tabbed interfaces: `<tab-group>`, `<tab-trigger>`, and `<tab-panel>`.
 
@@ -327,7 +327,11 @@ Each `<tab-panel>` is automatically assigned to the `panel` slot of its parent `
 | --- | --- |
 | `base` | The tab panel's base wrapper. |
 
-## Development
+## Changelog
+
+For API updates and breaking changes, see the [CHANGELOG][changelog].
+
+## Development setup
 
 ### Prerequisites
 
@@ -368,9 +372,23 @@ npm run test:watch # Watch mode
 npm run build
 ```
 
-## Changelog
+### Git hooks
 
-For API updates and breaking changes, see the [CHANGELOG][changelog].
+This repository includes a pre-commit hook that runs linting and formatting checks before each commit.
+
+To enable the hook, run the following command from the repository root:
+
+```sh
+git config --local core.hooksPath .githooks
+```
+
+This configuration only needs to be applied once per clone and does not affect other repositories.
+
+To disable the hook, run:
+
+```sh
+git config --local --unset core.hooksPath
+```
 
 ## License
 
