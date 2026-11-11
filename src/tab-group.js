@@ -1008,7 +1008,7 @@ class TabGroup extends HTMLElement {
    * @param {{prefix?: string, registry?: CustomElementRegistry}} [options] - Registration options.
    */
   static define(options = {}) {
-    const { prefix = '', registry = customElements } = options;
+    const { prefix = '', registry = globalThis.customElements } = options;
 
     /**
      * @param {string} tag

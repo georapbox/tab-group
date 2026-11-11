@@ -89,9 +89,7 @@ You must use the corresponding prefixed names in your HTML:
 
 ### Custom element registry
 
-You can also specify the registry in which the elements should be defined using the `registry` option.
-
-For example, with a scoped custom element registry:
+You can specify a custom element registry using the `registry` option:
 
 ```js
 import { TabGroup } from '@georapbox/tab-group';
@@ -99,25 +97,12 @@ import { TabGroup } from '@georapbox/tab-group';
 const registry = new CustomElementRegistry();
 
 TabGroup.define({ registry });
-
-const host = document.querySelector('#tabs-host');
-const root = host.attachShadow({
-  mode: 'open',
-  customElementRegistry: registry
-});
-
-root.innerHTML = `
-  <tab-group>
-    <tab-trigger>Tab 1</tab-trigger>
-    <tab-panel>Panel 1</tab-panel>
-  </tab-group>
-`;
 ```
 
-This example assumes an element with `id="tabs-host"` exists in the document. The elements are registered only in the specified scoped registry, rather than globally.
+By default, the global `customElements` registry is used. You can also provide a [scoped custom element registry](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#scoped_custom_element_registries) to register the elements within a specific scope.
 
 > [!NOTE]
-> Scoped custom element registries might not be supported by all browsers. Check [browser compatibility](https://developer.mozilla.org/docs/Web/API/CustomElementRegistry/CustomElementRegistry) before using this feature.
+> Scoped registries must be associated with a DOM scope before their registered elements can be used. Check browser compatibility if you need to support older browsers.
 
 ## Usage
 
@@ -150,7 +135,7 @@ The component automatically:
 - Supports keyboard navigation and configurable tab activation.
 - Allows closable tabs to be removed along with their associated panels.
 
-### Styling
+## Styling
 
 The components provide minimal default styling, which you can customize using CSS Parts and CSS Custom Properties.
 
