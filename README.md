@@ -242,12 +242,12 @@ group.addEventListener('tab-change', event => {
 
 | Name | Description | Default |
 | --- | --- | --- |
-| `--selected-tab-color` | Text color of the selected tab. | `#005fcc` |
-| `--selected-tab-bg-color` | Background color of the selected tab. | `transparent` |
-| `--tabs-scroll-behavior` | Scrolling behavior of the tabs container. Defaults to `auto` when reduced motion is preferred, unless overridden. | `smooth` |
-| `--scroll-button-width` | Width of the scroll buttons. | `2.125em` |
-| `--scroll-button-height` | Height of the scroll buttons. | `2.125em` |
-| `--scroll-button-inline-offset` | Inline offset of the start and end scroll buttons. | `0rem` |
+| `--tab-group-selected-tab-color` | Text color of the selected tab. | `#005fcc` |
+| `--tab-group-selected-tab-background-color` | Background color of the selected tab. | `transparent` |
+| `--tab-group-tabs-scroll-behavior` | Scrolling behavior of the tabs container. Defaults to `auto` when reduced motion is preferred, unless overridden. | `smooth` |
+| `--tab-group-scroll-button-width` | Width of the scroll buttons. | `2.125em` |
+| `--tab-group-scroll-button-height` | Height of the scroll buttons. | `2.125em` |
+| `--tab-group-scroll-button-inline-offset` | Inline offset of the start and end scroll buttons. | `0rem` |
 
 ### `<tab-trigger>`
 

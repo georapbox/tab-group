@@ -1500,7 +1500,7 @@ describe('tab-group', () => {
 
     it('should scroll tabs on scroll button click', async () => {
       const el = await fixture(html`
-        <tab-group style="width: 100px; --tabs-scroll-behavior: auto;">
+        <tab-group style="width: 100px; --tab-group-tabs-scroll-behavior: auto;">
           <tab-trigger selected>Tab 1</tab-trigger>
           <tab-panel>Panel 1</tab-panel>
           <tab-trigger closable>Tab 2</tab-trigger>

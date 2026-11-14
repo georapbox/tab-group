@@ -56,12 +56,12 @@ const KEYCODE = {
 
 const styles = /* css */ `
   :host {
-    --selected-tab-color: #005fcc;
-    --selected-tab-bg-color: transparent;
-    --tabs-scroll-behavior: smooth;
-    --scroll-button-width: 2.125em;
-    --scroll-button-height: 2.125em;
-    --scroll-button-inline-offset: 0rem;
+    --tab-group-selected-tab-color: #005fcc;
+    --tab-group-selected-tab-background-color: transparent;
+    --tab-group-tabs-scroll-behavior: smooth;
+    --tab-group-scroll-button-width: 2.125em;
+    --tab-group-scroll-button-height: 2.125em;
+    --tab-group-scroll-button-inline-offset: 0rem;
 
     box-sizing: border-box;
     display: block;
@@ -70,7 +70,7 @@ const styles = /* css */ `
 
   @media (prefers-reduced-motion: reduce) {
     :host {
-      --tabs-scroll-behavior: auto;
+      --tab-group-tabs-scroll-behavior: auto;
     }
   }
 
@@ -96,7 +96,7 @@ const styles = /* css */ `
   }
 
   .tab-group__nav--has-scroll-controls {
-    padding: 0 calc(var(--scroll-button-width) + var(--scroll-button-inline-offset));
+    padding: 0 calc(var(--tab-group-scroll-button-width) + var(--tab-group-scroll-button-inline-offset));
   }
 
   .tab-group__scroll-button {
@@ -106,8 +106,8 @@ const styles = /* css */ `
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    width: var(--scroll-button-width);
-    height: var(--scroll-button-height);
+    width: var(--tab-group-scroll-button-width);
+    height: var(--tab-group-scroll-button-height);
     padding: 0; /* Required for iOS, otherwise the svg is not visible: https://stackoverflow.com/questions/66532071/flex-svg-behaving-strange-in-ios-safari-14-0-3 */
     border: 0;
     z-index: 1;
@@ -118,23 +118,23 @@ const styles = /* css */ `
   }
 
   .tab-group__scroll-button--start {
-    left: var(--scroll-button-inline-offset);
+    left: var(--tab-group-scroll-button-inline-offset);
   }
 
   .tab-group__scroll-button--end {
-    right: var(--scroll-button-inline-offset);
+    right: var(--tab-group-scroll-button-inline-offset);
   }
 
   :host([dir='${DIR.RTL}']) .tab-group__scroll-button--start,
   :host(:dir(${DIR.RTL})) .tab-group__scroll-button--start {
-    right: var(--scroll-button-inline-offset);
+    right: var(--tab-group-scroll-button-inline-offset);
     left: auto;
     transform: translateY(-50%) rotate(180deg);
   }
 
   :host([dir='${DIR.RTL}']) .tab-group__scroll-button--end,
   :host(:dir(${DIR.RTL})) .tab-group__scroll-button--end {
-    left: var(--scroll-button-inline-offset);
+    left: var(--tab-group-scroll-button-inline-offset);
     right: auto;
     transform: translateY(-50%) rotate(180deg);
   }
@@ -143,7 +143,7 @@ const styles = /* css */ `
     display: flex;
     padding: 0.25rem;
     overflow-x: auto;
-    scroll-behavior: var(--tabs-scroll-behavior);
+    scroll-behavior: var(--tab-group-tabs-scroll-behavior);
     scrollbar-width: none;
   }
 
@@ -289,12 +289,12 @@ template.innerHTML = /* html */ `
  * @csspart tabs - The container holding the tab triggers.
  * @csspart panels - The container holding the tab panels.
  *
- * @cssproperty [--selected-tab-color=#005fcc] - Text color of the selected tab.
- * @cssproperty [--selected-tab-bg-color=transparent] - Background color of the selected tab.
- * @cssproperty [--tabs-scroll-behavior=smooth] - Scrolling behavior of the tabs container.
- * @cssproperty [--scroll-button-width=2.125em] - Width of the scroll buttons.
- * @cssproperty [--scroll-button-height=2.125em] - Height of the scroll buttons.
- * @cssproperty [--scroll-button-inline-offset=0rem] - Inline offset of the start and end scroll buttons.
+ * @cssproperty [--tab-group-selected-tab-color=#005fcc] - Text color of the selected tab.
+ * @cssproperty [--tab-group-selected-tab-background-color=transparent] - Background color of the selected tab.
+ * @cssproperty [--tab-group-tabs-scroll-behavior=smooth] - Scrolling behavior of the tabs container.
+ * @cssproperty [--tab-group-scroll-button-width=2.125em] - Width of the scroll buttons.
+ * @cssproperty [--tab-group-scroll-button-height=2.125em] - Height of the scroll buttons.
+ * @cssproperty [--tab-group-scroll-button-inline-offset=0rem] - Inline offset of the start and end scroll buttons.
  *
  * @event {CustomEvent} tab-change - Dispatched when the selected tab changes, except during initial rendering.
  */

@@ -179,11 +179,11 @@
   <p>This is some custom styling applied to the components when you check the <a href="#custom-style"><em>Custom styling</em></a> checkbox from the form above.</p>
 
 <pre><code>tab-group {
-  --selected-tab-color: var(--background-body);
-  --selected-tab-bg-color: #005fcc;
+  --tab-group-selected-tab-color: var(--background-body);
+  --tab-group-selected-tab-background-color: #005fcc;
   --tab-group-border-color: var(--border);
   --tab-group-bg-color: #ffffff;
-  --scroll-button-inline-offset: 0.25rem;
+  --tab-group-scroll-button-inline-offset: 0.25rem;
 
   border: 1px solid var(--tab-group-border-color);
   border-radius: 0.25rem;
@@ -233,12 +233,12 @@ tab-group[placement="end"] tab-trigger {
 }
 
 tab-group tab-trigger[selected]::part(close-tab) {
-  color: var(--selected-tab-color);
+  color: var(--tab-group-selected-tab-color);
 }
 
 @media (prefers-color-scheme: dark) {
   tab-group {
-    --selected-tab-bg-color: #99c8ff;
+    --tab-group-selected-tab-background-color: #99c8ff;
     --tab-group-bg-color: #202125;
     --tab-group-border-color: #494c50;
   }

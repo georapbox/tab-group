@@ -34,8 +34,8 @@ const styles = /* css */ `
   }
 
   :host([selected]) .tab {
-    color: var(--selected-tab-color);
-    background-color: var(--selected-tab-bg-color);
+    color: var(--tab-group-selected-tab-color);
+    background-color: var(--tab-group-selected-tab-background-color);
   }
 
   .tab__close {
