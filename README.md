@@ -152,7 +152,7 @@ The container element responsible for tab selection, navigation, scrolling, and 
 #### Properties and attributes
 
 | Property | Attribute | Type | Default | Reflects | Description |
-| -------- | --------- | ---- | ------- | -------- | ----------- |
+| --- | --- | --- | --- | --- | --- |
 | `placement` | `placement` | `'top' \| 'bottom' \| 'start' \| 'end'` | `'top'` | Yes | Controls the placement of the tabs relative to their panels. Placement is handled through CSS, so custom styling should account for the supported placements. |
 | `noScrollControls` | `no-scroll-controls` | boolean | `false` | Yes | Disables the scroll buttons that appear when tabs overflow. |
 | `scrollDistance` | `scroll-distance` | number | `200` | Yes | The distance, in pixels, to scroll when a scroll button is clicked. Negative values are converted to positive values, and zero or invalid values fall back to the default. |
@@ -235,6 +235,8 @@ group.addEventListener('tab-change', event => {
 | `scroll-button--start` | The button for scrolling towards the start. |
 | `scroll-button--end` | The button for scrolling towards the end. |
 | `scroll-button-icon` | The scroll button icons. |
+| `scroll-button-icon--start` | The icon for the start scroll button. |
+| `scroll-button-icon--end` | The icon for the end scroll button. |
 | `tabs` | The container holding the tab triggers. |
 | `panels` | The container holding the tab panels. |
 

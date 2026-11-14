@@ -226,7 +226,8 @@ template.innerHTML = /* html */ `
           height="1em"
           fill="currentColor"
           viewBox="0 0 16 16"
-          part="scroll-button-icon"
+          aria-hidden="true"
+          part="scroll-button-icon scroll-button-icon--start"
         >
           <path
             fill-rule="evenodd"
@@ -251,7 +252,8 @@ template.innerHTML = /* html */ `
           height="1em"
           fill="currentColor"
           viewBox="0 0 16 16"
-          part="scroll-button-icon"
+          aria-hidden="true"
+          part="scroll-button-icon scroll-button-icon--end"
         >
           <path
             fill-rule="evenodd"
@@ -286,6 +288,8 @@ template.innerHTML = /* html */ `
  * @csspart scroll-button--start - The button for scrolling towards the start.
  * @csspart scroll-button--end - The button for scrolling towards the end.
  * @csspart scroll-button-icon - The scroll button icons.
+ * @csspart scroll-button-icon--start - The icon for the start scroll button.
+ * @csspart scroll-button-icon--end - The icon for the end scroll button.
  * @csspart tabs - The container holding the tab triggers.
  * @csspart panels - The container holding the tab panels.
  *

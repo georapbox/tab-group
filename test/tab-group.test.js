@@ -360,6 +360,22 @@ describe('tab-group', () => {
       expect(scrollButtonIcon).to.exist;
     });
 
+    it('should have "scroll-button-icon--start" CSS part', async () => {
+      const el = await fixture(html`<tab-group></tab-group>`);
+
+      const scrollButtonIcon = el.shadowRoot.querySelector('[part*="scroll-button-icon--start"]');
+
+      expect(scrollButtonIcon).to.exist;
+    });
+
+    it('should have "scroll-button-icon--end" CSS part', async () => {
+      const el = await fixture(html`<tab-group></tab-group>`);
+
+      const scrollButtonIcon = el.shadowRoot.querySelector('[part*="scroll-button-icon--end"]');
+
+      expect(scrollButtonIcon).to.exist;
+    });
+
     it('should have "tabs" CSS part', async () => {
       const el = await fixture(html`<tab-group></tab-group>`);
 
