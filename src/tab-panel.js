@@ -35,7 +35,7 @@ template.innerHTML = /* html */ `
  * Represents the content associated with a tab trigger.
  * Its visibility is managed by the tab group based on the selected tab.
  *
- * @documentation https://github.com/georapbox/tab-group
+ * @see https://github.com/georapbox/tab-group#readme
  *
  * @tagname tab-panel
  * @extends HTMLElement

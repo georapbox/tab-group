@@ -15,8 +15,9 @@ describe('tab-trigger upgrading', () => {
     el.disabled = true;
     el.closable = true;
 
-    // Define and explicitly upgrade the custom element
+    // Register and explicitly upgrade the detached element.
     TabGroup.define();
+    customElements.upgrade(el);
 
     // Connect the element so connectedCallback runs
     container.appendChild(el);

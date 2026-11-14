@@ -63,7 +63,7 @@ template.innerHTML = /* html */ `
 /**
  * Represents an individual tab used to select and display its associated tab panel.
  *
- * @documentation https://github.com/georapbox/tab-group
+ * @see https://github.com/georapbox/tab-group#readme
  *
  * @tagname tab-trigger
  * @extends HTMLElement

@@ -17,8 +17,9 @@ describe('tab-group upgrading', () => {
     el.activation = 'manual';
     el.noTabCycling = true;
 
-    // Define and explicitly upgrade the custom element
+    // Register and explicitly upgrade the detached element.
     TabGroup.define();
+    customElements.upgrade(el);
 
     // Connect the element so connectedCallback runs
     container.appendChild(el);

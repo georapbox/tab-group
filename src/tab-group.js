@@ -271,7 +271,7 @@ template.innerHTML = /* html */ `
  * Container element responsible for tab selection, navigation, scrolling,
  * and managing relationships between tabs and their panels.
  *
- * @documentation https://github.com/georapbox/tab-group
+ * @see https://github.com/georapbox/tab-group#readme
  *
  * @tagname tab-group
  * @extends HTMLElement

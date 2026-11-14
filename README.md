@@ -151,15 +151,13 @@ The container element responsible for tab selection, navigation, scrolling, and 
 
 #### Properties and attributes
 
-| Property / Attribute | Type | Default | Description |
-| --- | --- | --- | --- |
-| `placement` | `'top' \| 'bottom' \| 'start' \| 'end'` | `'top'` | Controls the placement of the tabs relative to their panels. Placement is handled through CSS, so custom styling should account for the supported placements. |
-| `noScrollControls` / `no-scroll-controls` | boolean | `false` | Disables the scroll buttons that appear when tabs overflow. |
-| `scrollDistance` / `scroll-distance` | number | `200` | The distance, in pixels, to scroll when a scroll button is clicked. Negative values are converted to positive values, and zero or invalid values fall back to the default. |
-| `activation` | `'auto' \| 'manual'` | `'auto'` | Controls how tabs are selected during keyboard navigation. In automatic mode, moving focus selects the tab. In manual mode, tabs receive focus without being selected until `Enter` or `Space` is pressed. |
-| `noTabCycling` / `no-tab-cycling` | boolean | `false` | Prevents keyboard navigation from wrapping between the first and last tabs. |
-
-All properties are reflected through their corresponding HTML attributes.
+| Property | Attribute | Type | Default | Reflects | Description |
+| -------- | --------- | ---- | ------- | -------- | ----------- |
+| `placement` | `placement` | `'top' \| 'bottom' \| 'start' \| 'end'` | `'top'` | Yes | Controls the placement of the tabs relative to their panels. Placement is handled through CSS, so custom styling should account for the supported placements. |
+| `noScrollControls` | `no-scroll-controls` | boolean | `false` | Yes | Disables the scroll buttons that appear when tabs overflow. |
+| `scrollDistance` | `scroll-distance` | number | `200` | Yes | The distance, in pixels, to scroll when a scroll button is clicked. Negative values are converted to positive values, and zero or invalid values fall back to the default. |
+| `activation` | `activation` | `'auto' \| 'manual'` | `'auto'` | Yes | Controls how tabs are selected during keyboard navigation. In automatic mode, moving focus selects the tab. In manual mode, tabs receive focus without being selected until `Enter` or `Space` is pressed. |
+| `noTabCycling` | `no-tab-cycling` | boolean | `false` | Yes | Prevents keyboard navigation from wrapping between the first and last tabs. |
 
 #### Methods
 
@@ -257,13 +255,11 @@ Represents an individual tab used to select and display its associated `<tab-pan
 
 #### Properties and attributes
 
-| Property / Attribute | Type | Default | Description |
-| --- | --- | --- | --- |
-| `selected` | boolean | `false` | Indicates whether the tab is selected. Only one tab is selected at a time. If multiple tabs are initially marked as selected, the first non-disabled selected tab is used. |
-| `disabled` | boolean | `false` | Prevents the tab from being selected. |
-| `closable` | boolean | `false` | Adds a close control that allows the tab and its associated panel to be removed. |
-
-All three properties are reflected through their corresponding HTML attributes.
+| Property | Attribute | Type | Default | Reflects | Description |
+| -------- | --------- | ---- | ------- | -------- | ----------- |
+| `selected` | `selected` | boolean | `false` | Yes | Indicates whether the tab is selected. Only one tab is selected at a time. If multiple tabs are initially marked as selected, the first non-disabled selected tab is used. |
+| `disabled` | `disabled` | boolean | `false` | Yes | Prevents the tab from being selected. |
+| `closable` | `closable` | boolean | `false` | Yes | Adds a close control that allows the tab and its associated panel to be removed. |
 
 The `selected` property should generally be set only during initial rendering. To change selection programmatically after initialization, use the `<tab-group>` methods.
 
