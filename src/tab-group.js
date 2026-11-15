@@ -3,57 +3,6 @@
 import { TabTrigger } from './tab-trigger.js';
 import { TabPanel } from './tab-panel.js';
 
-/**
- * The default scroll distance in pixels that the
- * tabs will scroll when the scroll buttons are clicked.
- */
-const DEFAULT_SCROLL_DISTANCE = 200;
-
-/**
- * The available placements for the tabs.
- */
-const PLACEMENT = {
-  TOP: 'top',
-  BOTTOM: 'bottom',
-  START: 'start',
-  END: 'end'
-};
-
-/**
- * The available directionality values for the tab group.
- */
-const DIR = {
-  LTR: 'ltr',
-  RTL: 'rtl'
-};
-
-/**
- * The valid placements for the tabs.
- */
-const validPlacements = Object.entries(PLACEMENT).map(([, value]) => value);
-
-/**
- * The available activation modes for the tabs.
- */
-const ACTIVATION = {
-  AUTO: 'auto',
-  MANUAL: 'manual'
-};
-
-/**
- * Defines key codes to help with handling keyboard events.
- */
-const KEYCODE = {
-  DOWN: 'ArrowDown',
-  LEFT: 'ArrowLeft',
-  RIGHT: 'ArrowRight',
-  UP: 'ArrowUp',
-  HOME: 'Home',
-  END: 'End',
-  ENTER: 'Enter',
-  SPACE: ' '
-};
-
 const styles = /* css */ `
   :host {
     --tab-group-selected-tab-color: #005fcc;
@@ -125,15 +74,15 @@ const styles = /* css */ `
     right: var(--tab-group-scroll-button-inline-offset);
   }
 
-  :host([dir='${DIR.RTL}']) .tab-group__scroll-button--start,
-  :host(:dir(${DIR.RTL})) .tab-group__scroll-button--start {
+  :host([dir="rtl"]) .tab-group__scroll-button--start,
+  :host(:dir(rtl)) .tab-group__scroll-button--start {
     right: var(--tab-group-scroll-button-inline-offset);
     left: auto;
     transform: translateY(-50%) rotate(180deg);
   }
 
-  :host([dir='${DIR.RTL}']) .tab-group__scroll-button--end,
-  :host(:dir(${DIR.RTL})) .tab-group__scroll-button--end {
+  :host([dir="rtl"]) .tab-group__scroll-button--end,
+  :host(:dir(rtl)) .tab-group__scroll-button--end {
     left: var(--tab-group-scroll-button-inline-offset);
     right: auto;
     transform: translateY(-50%) rotate(180deg);
@@ -157,49 +106,49 @@ const styles = /* css */ `
 
   /* placement="top" */
   .tab-group,
-  :host([placement='${PLACEMENT.TOP}']) .tab-group {
+  :host([placement="top"]) .tab-group {
     flex-direction: column;
   }
 
   /* placement="bottom" */
-  :host([placement='${PLACEMENT.BOTTOM}']) .tab-group {
+  :host([placement="bottom"]) .tab-group {
     flex-direction: column;
   }
 
-  :host([placement='${PLACEMENT.BOTTOM}']) .tab-group__nav {
+  :host([placement="bottom"]) .tab-group__nav {
     order: 1;
   }
 
   /* placement="start" */
-  :host([placement='${PLACEMENT.START}']) .tab-group {
+  :host([placement="start"]) .tab-group {
     flex-direction: row;
   }
 
-  :host([placement='${PLACEMENT.START}']) .tab-group__tabs {
+  :host([placement="start"]) .tab-group__tabs {
     flex-direction: column;
     align-items: flex-start;
   }
 
-  :host([placement='${PLACEMENT.START}']) .tab-group__panels {
+  :host([placement="start"]) .tab-group__panels {
     flex: 1;
     padding: 0 1rem;
   }
 
   /* placement="end" */
-  :host([placement='${PLACEMENT.END}']) .tab-group {
+  :host([placement="end"]) .tab-group {
     flex-direction: row;
   }
 
-  :host([placement='${PLACEMENT.END}']) .tab-group__nav {
+  :host([placement="end"]) .tab-group__nav {
     order: 1;
   }
 
-  :host([placement='${PLACEMENT.END}']) .tab-group__tabs {
+  :host([placement="end"]) .tab-group__tabs {
     flex-direction: column;
     align-items: flex-start;
   }
 
-  :host([placement='${PLACEMENT.END}']) .tab-group__panels {
+  :host([placement="end"]) .tab-group__panels {
     flex: 1;
     padding: 0 1rem;
   }
@@ -354,13 +303,19 @@ class TabGroup extends HTMLElement {
   /**
    * Controls the placement of the tabs relative to their panels.
    *
-   * @type {string}
+   * @type {'top' | 'bottom' | 'start' | 'end'}
    * @attribute placement
    * @reflect
    * @default 'top'
    */
   get placement() {
-    return this.getAttribute('placement') || PLACEMENT.TOP;
+    const value = this.getAttribute('placement');
+
+    if (value === 'top' || value === 'bottom' || value === 'start' || value === 'end') {
+      return value;
+    }
+
+    return 'top';
   }
 
   set placement(value) {
@@ -397,11 +352,11 @@ class TabGroup extends HTMLElement {
    */
   get scrollDistance() {
     const value = Number(this.getAttribute('scroll-distance'));
-    return Math.abs(value) || DEFAULT_SCROLL_DISTANCE;
+    return Math.abs(value) || 200;
   }
 
   set scrollDistance(value) {
-    this.setAttribute('scroll-distance', Math.abs(value).toString() || DEFAULT_SCROLL_DISTANCE.toString());
+    this.setAttribute('scroll-distance', Math.abs(value).toString() || '200');
   }
 
   /**
@@ -449,17 +404,17 @@ class TabGroup extends HTMLElement {
    * In automatic mode, moving focus selects the tab. In manual mode,
    * tabs receive focus without being selected until Enter or Space is pressed.
    *
-   * @type {string}
+   * @type {'auto' | 'manual'}
    * @attribute activation
    * @reflect
    * @default 'auto'
    */
   get activation() {
-    return this.getAttribute('activation') || ACTIVATION.AUTO;
+    return this.getAttribute('activation') === 'manual' ? 'manual' : 'auto';
   }
 
   set activation(value) {
-    this.setAttribute('activation', value || ACTIVATION.AUTO);
+    this.setAttribute('activation', value || 'auto');
   }
 
   /**
@@ -580,9 +535,9 @@ class TabGroup extends HTMLElement {
     return /** @type {'ltr' | 'rtl'} */ (
       window.CSS.supports('selector(:dir(ltr))')
         ? this.matches(':dir(ltr)')
-          ? DIR.LTR
-          : DIR.RTL
-        : window.getComputedStyle(this).direction || DIR.LTR
+          ? 'ltr'
+          : 'rtl'
+        : window.getComputedStyle(this).direction || 'ltr'
     );
   }
 
@@ -688,7 +643,7 @@ class TabGroup extends HTMLElement {
   #prevTab() {
     const tabs = this.#allTabs();
     let newIdx =
-      this.activation === ACTIVATION.MANUAL
+      this.activation === 'manual'
         ? tabs.findIndex(tab => tab.matches(':focus')) - 1
         : tabs.findIndex(tab => tab.selected) - 1;
 
@@ -715,7 +670,7 @@ class TabGroup extends HTMLElement {
   #nextTab() {
     const tabs = this.#allTabs();
     let newIdx =
-      this.activation === ACTIVATION.MANUAL
+      this.activation === 'manual'
         ? tabs.findIndex(tab => tab.matches(':focus')) + 1
         : tabs.findIndex(tab => tab.selected) + 1;
 
@@ -763,7 +718,7 @@ class TabGroup extends HTMLElement {
     /** @type {HTMLButtonElement[]} */
     const scrollButtons = Array.from(this.shadowRoot?.querySelectorAll('.tab-group__scroll-button') || []);
 
-    if (this.noScrollControls || this.placement === PLACEMENT.START || this.placement === PLACEMENT.END) {
+    if (this.noScrollControls || this.placement === 'start' || this.placement === 'end') {
       this.#stopResizeObserver();
       scrollButtons.forEach(el => (el.hidden = true));
       navContainer?.part.remove('nav--has-scroll-controls');
@@ -859,58 +814,58 @@ class TabGroup extends HTMLElement {
       return;
     }
 
-    const placement = validPlacements.includes(this.placement || '') ? this.placement : PLACEMENT.TOP;
-    const orientation = [PLACEMENT.TOP, PLACEMENT.BOTTOM].includes(placement || '') ? 'horizontal' : 'vertical';
+    const placement = this.placement;
+    const orientation = placement === 'top' || placement === 'bottom' ? 'horizontal' : 'vertical';
     const directionality = this.#getDirectionality();
     let tab;
 
     switch (evt.key) {
-      case KEYCODE.LEFT:
+      case 'ArrowLeft':
         if (orientation === 'horizontal') {
-          tab = directionality === DIR.LTR ? this.#prevTab() : this.#nextTab();
+          tab = directionality === 'ltr' ? this.#prevTab() : this.#nextTab();
           if (tab) {
-            this.activation === ACTIVATION.MANUAL ? tab.focus() : this.selectTab(tab);
+            this.activation === 'manual' ? tab.focus() : this.selectTab(tab);
           }
         }
         break;
-      case KEYCODE.RIGHT:
+      case 'ArrowRight':
         if (orientation === 'horizontal') {
-          tab = directionality === DIR.LTR ? this.#nextTab() : this.#prevTab();
+          tab = directionality === 'ltr' ? this.#nextTab() : this.#prevTab();
           if (tab) {
-            this.activation === ACTIVATION.MANUAL ? tab.focus() : this.selectTab(tab);
+            this.activation === 'manual' ? tab.focus() : this.selectTab(tab);
           }
         }
         break;
-      case KEYCODE.UP:
+      case 'ArrowUp':
         if (orientation === 'vertical') {
           tab = this.#prevTab();
           if (tab) {
-            this.activation === ACTIVATION.MANUAL ? tab.focus() : this.selectTab(tab);
+            this.activation === 'manual' ? tab.focus() : this.selectTab(tab);
           }
         }
         break;
-      case KEYCODE.DOWN:
+      case 'ArrowDown':
         if (orientation === 'vertical') {
           tab = this.#nextTab();
           if (tab) {
-            this.activation === ACTIVATION.MANUAL ? tab.focus() : this.selectTab(tab);
+            this.activation === 'manual' ? tab.focus() : this.selectTab(tab);
           }
         }
         break;
-      case KEYCODE.HOME:
+      case 'Home':
         tab = this.#firstTab();
         if (tab) {
-          this.activation === ACTIVATION.MANUAL ? tab.focus() : this.selectTab(tab);
+          this.activation === 'manual' ? tab.focus() : this.selectTab(tab);
         }
         break;
-      case KEYCODE.END:
+      case 'End':
         tab = this.#lastTab();
         if (tab) {
-          this.activation === ACTIVATION.MANUAL ? tab.focus() : this.selectTab(tab);
+          this.activation === 'manual' ? tab.focus() : this.selectTab(tab);
         }
         break;
-      case KEYCODE.ENTER:
-      case KEYCODE.SPACE:
+      case 'Enter':
+      case ' ':
         tab = evt.target;
         if (tab) {
           this.selectTab(tab);
@@ -955,7 +910,7 @@ class TabGroup extends HTMLElement {
     }
 
     const isStartButton = scrollButton.classList.contains('tab-group__scroll-button--start');
-    const isLTR = this.#getDirectionality() === DIR.LTR;
+    const isLTR = this.#getDirectionality() === 'ltr';
     const sign = isStartButton ? (isLTR ? -1 : 1) : isLTR ? 1 : -1;
     const offsetLeft = tabsContainer.scrollLeft;
 
