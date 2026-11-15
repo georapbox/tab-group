@@ -156,6 +156,8 @@ The container element responsible for tab selection, navigation, scrolling, and 
 | `placement` | `placement` | `'top' \| 'bottom' \| 'start' \| 'end'` | `'top'` | Yes | Controls the placement of the tabs relative to their panels. Placement is handled through CSS, so custom styling should account for the supported placements. |
 | `noScrollControls` | `no-scroll-controls` | boolean | `false` | Yes | Disables the scroll buttons that appear when tabs overflow. |
 | `scrollDistance` | `scroll-distance` | number | `200` | Yes | The distance, in pixels, to scroll when a scroll button is clicked. Negative values are converted to positive values, and zero or invalid values fall back to the default. |
+| `scrollStartLabel` | `scroll-start-label` | string | `'Scroll tabs towards start'` | Yes | The accessible label of the start scroll button. |
+| `scrollEndLabel` | `scroll-end-label` | string | `'Scroll tabs towards end'` | Yes | The accessible label of the end scroll button. |
 | `activation` | `activation` | `'auto' \| 'manual'` | `'auto'` | Yes | Controls how tabs are selected during keyboard navigation. In automatic mode, moving focus selects the tab. In manual mode, tabs receive focus without being selected until `Enter` or `Space` is pressed. |
 | `noTabCycling` | `no-tab-cycling` | boolean | `false` | Yes | Prevents keyboard navigation from wrapping between the first and last tabs. |
 

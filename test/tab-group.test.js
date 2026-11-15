@@ -163,9 +163,24 @@ describe('tab-group', () => {
 
       expect(tab.ariaControlsElements).to.be.empty;
     });
+
+    it('scroll buttons should have appropriate aria-label', async () => {
+      const el = await fixture(html`
+        <tab-group>
+          <tab-trigger>Tab 1</tab-trigger>
+        </tab-group>
+      `);
+
+      const startButton = el.shadowRoot?.querySelector('[part~="scroll-button--start"]');
+      const endButton = el.shadowRoot?.querySelector('[part~="scroll-button--end"]');
+
+      expect(startButton.getAttribute('aria-label')).to.equal('Scroll tabs towards start');
+      expect(endButton.getAttribute('aria-label')).to.equal('Scroll tabs towards end');
+    });
   });
 
   describe('attributes - properties', () => {
+    // placement
     it('reflects attribute "placement" to property "placement"', async () => {
       const el = await fixture(html`<tab-group placement="top"></tab-group>`);
 
@@ -180,6 +195,7 @@ describe('tab-group', () => {
       expect(el.getAttribute('placement')).to.equal('top');
     });
 
+    // no-scroll-controls
     it('reflects attribute "no-scroll-controls" to property "noScrollControls"', async () => {
       const el = await fixture(html`<tab-group no-scroll-controls></tab-group>`);
 
@@ -202,6 +218,7 @@ describe('tab-group', () => {
       expect(el).to.not.have.attribute('no-scroll-controls');
     });
 
+    // scroll-distance
     it('reflects attribute "scroll-distance" to property "scrollDistance"', async () => {
       const el = await fixture(html`<tab-group scroll-distance="100"></tab-group>`);
 
@@ -224,6 +241,7 @@ describe('tab-group', () => {
       expect(el.scrollDistance).to.equal(200);
     });
 
+    // activation
     it('reflects attribute "activation" to property "activation"', async () => {
       const el = await fixture(html`<tab-group activation="manual"></tab-group>`);
 
@@ -244,6 +262,52 @@ describe('tab-group', () => {
       el.activation = null;
 
       expect(el.activation).to.equal('auto');
+    });
+
+    // scroll-start-label
+    it('reflects attribute "scroll-start-label" to property "scrollStartLabel"', async () => {
+      const el = await fixture(html`<tab-group scroll-start-label="Scroll to left"></tab-group>`);
+
+      expect(el.scrollStartLabel).to.equal('Scroll to left');
+    });
+
+    it('reflects property "scrollStartLabel" to attribute "scroll-start-label"', async () => {
+      const el = await fixture(html`<tab-group></tab-group>`);
+
+      el.scrollStartLabel = 'Scroll to left';
+
+      expect(el.getAttribute('scroll-start-label')).to.equal('Scroll to left');
+    });
+
+    it('if "scrollStartLabel" property is falsy, it should be set to "Scroll towards start"', async () => {
+      const el = await fixture(html`<tab-group></tab-group>`);
+
+      el.scrollStartLabel = null;
+
+      expect(el.scrollStartLabel).to.equal('Scroll tabs towards start');
+    });
+
+    // scroll-end-label
+    it('reflects attribute "scroll-end-label" to property "scrollEndLabel"', async () => {
+      const el = await fixture(html`<tab-group scroll-end-label="Scroll to right"></tab-group>`);
+
+      expect(el.scrollEndLabel).to.equal('Scroll to right');
+    });
+
+    it('reflects property "scrollEndLabel" to attribute "scroll-end-label"', async () => {
+      const el = await fixture(html`<tab-group></tab-group>`);
+
+      el.scrollEndLabel = 'Scroll to right';
+
+      expect(el.getAttribute('scroll-end-label')).to.equal('Scroll to right');
+    });
+
+    it('if "scrollEndLabel" property is falsy, it should be set to "Scroll towards end"', async () => {
+      const el = await fixture(html`<tab-group></tab-group>`);
+
+      el.scrollEndLabel = null;
+
+      expect(el.scrollEndLabel).to.equal('Scroll tabs towards end');
     });
   });
 

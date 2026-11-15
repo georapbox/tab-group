@@ -218,7 +218,7 @@ template.innerHTML = /* html */ `
         type="button"
         part="scroll-button scroll-button--start"
         class="tab-group__scroll-button tab-group__scroll-button--start"
-        aria-label="Scroll to start"
+        aria-label="Scroll tabs towards start"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -244,7 +244,7 @@ template.innerHTML = /* html */ `
         type="button"
         part="scroll-button scroll-button--end"
         class="tab-group__scroll-button tab-group__scroll-button--end"
-        aria-label="Scroll to end"
+        aria-label="Scroll tabs towards end"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -327,7 +327,7 @@ class TabGroup extends HTMLElement {
   }
 
   static get observedAttributes() {
-    return ['placement', 'no-scroll-controls'];
+    return ['placement', 'no-scroll-controls', 'scroll-start-label', 'scroll-end-label'];
   }
 
   /**
@@ -344,6 +344,10 @@ class TabGroup extends HTMLElement {
 
     if (name === 'no-scroll-controls' && oldValue !== newValue) {
       this.#syncNav();
+    }
+
+    if ((name === 'scroll-start-label' || name === 'scroll-end-label') && oldValue !== newValue) {
+      this.#syncScrollLabels();
     }
   }
 
@@ -401,6 +405,46 @@ class TabGroup extends HTMLElement {
   }
 
   /**
+   * The accessible label of the start scroll button.
+   *
+   * @type {string}
+   * @attribute scroll-start-label
+   * @reflect
+   * @default 'Scroll tabs towards start'
+   */
+  get scrollStartLabel() {
+    return this.getAttribute('scroll-start-label') || 'Scroll tabs towards start';
+  }
+
+  set scrollStartLabel(value) {
+    if (value == null) {
+      this.removeAttribute('scroll-start-label');
+    } else {
+      this.setAttribute('scroll-start-label', value);
+    }
+  }
+
+  /**
+   * The accessible label of the end scroll button.
+   *
+   * @type {string}
+   * @attribute scroll-end-label
+   * @reflect
+   * @default 'Scroll tabs towards end'
+   */
+  get scrollEndLabel() {
+    return this.getAttribute('scroll-end-label') || 'Scroll tabs towards end';
+  }
+
+  set scrollEndLabel(value) {
+    if (value == null) {
+      this.removeAttribute('scroll-end-label');
+    } else {
+      this.setAttribute('scroll-end-label', value);
+    }
+  }
+
+  /**
    * Controls how tabs are selected during keyboard navigation.
    * In automatic mode, moving focus selects the tab. In manual mode,
    * tabs receive focus without being selected until Enter or Space is pressed.
@@ -441,6 +485,8 @@ class TabGroup extends HTMLElement {
     this.#upgradeProperty('placement');
     this.#upgradeProperty('noScrollControls');
     this.#upgradeProperty('scrollDistance');
+    this.#upgradeProperty('scrollStartLabel');
+    this.#upgradeProperty('scrollEndLabel');
     this.#upgradeProperty('activation');
     this.#upgradeProperty('noTabCycling');
 
@@ -472,6 +518,7 @@ class TabGroup extends HTMLElement {
 
     this.#hideEmptyTabGroup();
     this.#syncNav();
+    this.#syncScrollLabels();
   }
 
   /**
@@ -730,6 +777,17 @@ class TabGroup extends HTMLElement {
   }
 
   /**
+   * Syncs the accessible labels of the scroll buttons.
+   */
+  #syncScrollLabels() {
+    const startButton = this.shadowRoot?.querySelector('.tab-group__scroll-button--start');
+    const endButton = this.shadowRoot?.querySelector('.tab-group__scroll-button--end');
+
+    startButton?.setAttribute('aria-label', this.scrollStartLabel);
+    endButton?.setAttribute('aria-label', this.scrollEndLabel);
+  }
+
+  /**
    * Sets the selected tab when the slot changes.
    * This is called every time the user adds or removes a tab or panel.
    * This is useful when the user closes the selected tab and we need to select a new one.
@@ -955,7 +1013,7 @@ class TabGroup extends HTMLElement {
    *
    * @see https://web.dev/articles/custom-elements-best-practices#make_properties_lazy
    *
-   * @param {'placement' | 'noScrollControls' | 'scrollDistance' | 'activation' | 'noTabCycling'} prop - The property to upgrade.
+   * @param {'placement' | 'noScrollControls' | 'scrollDistance' | 'scrollStartLabel' | 'scrollEndLabel' | 'activation' | 'noTabCycling'} prop - The property to upgrade.
    */
   #upgradeProperty(prop) {
     const instance = /** @type {HTMLElement & Record<string, unknown>} */ (this);
