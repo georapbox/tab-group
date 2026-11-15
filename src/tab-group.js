@@ -283,8 +283,8 @@ class TabGroup extends HTMLElement {
    * Lifecycle method that is called when attributes are changed, added, removed, or replaced.
    *
    * @param {string} name - The name of the attribute.
-   * @param {string} oldValue - The old value of the attribute.
-   * @param {string} newValue - The new value of the attribute.
+   * @param {string | null} oldValue - The old value of the attribute.
+   * @param {string | null} newValue - The new value of the attribute.
    */
   attributeChangedCallback(name, oldValue, newValue) {
     if (name === 'placement' && oldValue !== newValue) {
@@ -445,10 +445,11 @@ class TabGroup extends HTMLElement {
     this.#upgradeProperty('activation');
     this.#upgradeProperty('noTabCycling');
 
-    const tabSlot = this.shadowRoot?.querySelector('slot[name=tab]');
-    const panelSlot = this.shadowRoot?.querySelector('slot[name=panel]');
-    const tabsContainer = this.shadowRoot?.querySelector('.tab-group__tabs');
-    const navContainer = this.shadowRoot?.querySelector('.tab-group__nav');
+    const tabSlot = this.shadowRoot?.querySelector('slot[name=tab]') ?? null;
+    const panelSlot = this.shadowRoot?.querySelector('slot[name=panel]') ?? null;
+    /** @type {HTMLDivElement | null} */
+    const tabsContainer = this.shadowRoot?.querySelector('.tab-group__tabs') ?? null;
+    const navContainer = this.shadowRoot?.querySelector('.tab-group__nav') ?? null;
     const scrollButtons = Array.from(this.shadowRoot?.querySelectorAll('.tab-group__scroll-button') || []);
 
     tabSlot?.addEventListener('slotchange', this.#handleSlotChange);
@@ -480,9 +481,10 @@ class TabGroup extends HTMLElement {
    * Lifecycle method that is called when the element is disconnected from the DOM.
    */
   disconnectedCallback() {
-    const tabSlot = this.shadowRoot?.querySelector('slot[name=tab]');
-    const panelSlot = this.shadowRoot?.querySelector('slot[name=panel]');
-    const tabsContainer = this.shadowRoot?.querySelector('.tab-group__tabs');
+    const tabSlot = this.shadowRoot?.querySelector('slot[name=tab]') ?? null;
+    const panelSlot = this.shadowRoot?.querySelector('slot[name=panel]') ?? null;
+    /** @type {HTMLDivElement | null} */
+    const tabsContainer = this.shadowRoot?.querySelector('.tab-group__tabs') ?? null;
     const scrollButtons = Array.from(this.shadowRoot?.querySelectorAll('.tab-group__scroll-button') || []);
 
     tabSlot?.removeEventListener('slotchange', this.#handleSlotChange);
@@ -502,7 +504,7 @@ class TabGroup extends HTMLElement {
       return;
     }
 
-    const scrollElement = this.shadowRoot?.querySelector('.tab-group__tabs');
+    const scrollElement = this.shadowRoot?.querySelector('.tab-group__tabs') ?? null;
 
     if (scrollElement) {
       this.#resizeObserver.unobserve(scrollElement);
@@ -718,8 +720,8 @@ class TabGroup extends HTMLElement {
    * otherwise they are hidden and the resize observer is stopped.
    */
   #syncNav() {
-    const navContainer = this.shadowRoot?.querySelector('.tab-group__nav');
-    const tabsContainer = this.shadowRoot?.querySelector('.tab-group__tabs');
+    const navContainer = this.shadowRoot?.querySelector('.tab-group__nav') ?? null;
+    const tabsContainer = this.shadowRoot?.querySelector('.tab-group__tabs') ?? null;
     /** @type {HTMLButtonElement[]} */
     const scrollButtons = Array.from(this.shadowRoot?.querySelectorAll('.tab-group__scroll-button') || []);
 
@@ -742,8 +744,8 @@ class TabGroup extends HTMLElement {
    * Syncs the accessible labels of the scroll buttons.
    */
   #syncScrollLabels() {
-    const startButton = this.shadowRoot?.querySelector('.tab-group__scroll-button--start');
-    const endButton = this.shadowRoot?.querySelector('.tab-group__scroll-button--end');
+    const startButton = this.shadowRoot?.querySelector('.tab-group__scroll-button--start') ?? null;
+    const endButton = this.shadowRoot?.querySelector('.tab-group__scroll-button--end') ?? null;
 
     startButton?.setAttribute('aria-label', this.scrollStartLabel);
     endButton?.setAttribute('aria-label', this.scrollEndLabel);
@@ -797,14 +799,16 @@ class TabGroup extends HTMLElement {
    * Handles the slotchange event on the tab group.
    * This is called every time the user adds or removes a tab or panel.
    *
-   * @param {any} evt - The slotchange event.
+   * @param {Event} evt - The slotchange event.
    */
   #handleSlotChange = evt => {
     this.#linkPanels();
     this.#syncNav();
     this.#setSelectedTabOnSlotChange();
 
-    if (evt.target.name === 'tab') {
+    const slot = /** @type {HTMLSlotElement} */ (evt.currentTarget);
+
+    if (slot.name === 'tab') {
       this.#hasTabSlotChangedOnce = true;
     }
   };
@@ -812,7 +816,7 @@ class TabGroup extends HTMLElement {
   /**
    * Handles key events on the tab group.
    *
-   * @param {any} evt - The keydown event.
+   * @param {KeyboardEvent} evt - The keydown event.
    */
   #handleKeyDown = evt => {
     // Ignore any key presses that have a modifier.
@@ -906,11 +910,11 @@ class TabGroup extends HTMLElement {
   /**
    * Handles the scroll button click event.
    *
-   * @param {any} evt - The click event.
+   * @param {Event} evt - The click event.
    */
   #handleScrollButtonClick = evt => {
-    const scrollButton = evt.target.closest('.tab-group__scroll-button');
-    const tabsContainer = this.shadowRoot?.querySelector('.tab-group__tabs');
+    const scrollButton = /** @type {HTMLButtonElement} */ (evt.currentTarget);
+    const tabsContainer = this.shadowRoot?.querySelector('.tab-group__tabs') ?? null;
 
     if (!scrollButton || !tabsContainer) {
       return;
@@ -955,13 +959,13 @@ class TabGroup extends HTMLElement {
       return;
     }
 
-    this.dispatchEvent(
-      new CustomEvent('tab-change', {
-        bubbles: true,
-        composed: true,
-        detail: { currentTab, previousTab }
-      })
-    );
+    const event = new CustomEvent('tab-change', {
+      bubbles: true,
+      composed: true,
+      detail: { currentTab, previousTab }
+    });
+
+    this.dispatchEvent(event);
   }
 
   /**

@@ -74,7 +74,7 @@ template.innerHTML = /* html */ `
  * @csspart close-tab - The close control, when the tab is closable.
  * @csspart close-tab-icon - The icon inside the close control.
  *
- * @event {CustomEvent} tab-close - Dispatched when the close control of a closable tab is clicked.
+ * @event {CustomEvent} tab-close - Dispatched when a closable tab is closed using its close control or the Delete key.
  */
 class TabTrigger extends HTMLElement {
   constructor() {
@@ -96,8 +96,8 @@ class TabTrigger extends HTMLElement {
    * Lifecycle method that is called when attributes are changed, added, removed, or replaced.
    *
    * @param {string} name - The name of the attribute.
-   * @param {string} oldValue - The old value of the attribute.
-   * @param {string} newValue - The new value of the attribute.
+   * @param {string | null} oldValue - The old value of the attribute.
+   * @param {string | null} newValue - The new value of the attribute.
    */
   attributeChangedCallback(name, oldValue, newValue) {
     if (name === 'selected' && oldValue !== newValue) {
@@ -110,18 +110,22 @@ class TabTrigger extends HTMLElement {
       this.setAttribute('tabindex', this.disabled || !this.selected ? '-1' : '0');
     }
 
-    if (name === 'closable' && oldValue !== newValue) {
-      if (this.closable) {
-        const closeButton = document.createElement('span');
-        closeButton.className = 'tab__close';
-        closeButton.setAttribute('part', 'close-tab');
-        closeButton.innerHTML = /* html */ `<svg part="close-tab-icon" xmlns="http://www.w3.org/2000/svg" width="0.875em" height="0.875em" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8 2.146 2.854Z"/></svg>`;
-        this.shadowRoot?.querySelector('.tab')?.appendChild(closeButton);
-        closeButton.addEventListener('click', this.#handleCloseButtonClick);
-      } else {
-        const closeButton = this.shadowRoot?.querySelector('.tab__close');
-        closeButton?.removeEventListener('click', this.#handleCloseButtonClick);
-        closeButton?.remove();
+    if ((name === 'closable' || name === 'disabled') && oldValue !== newValue) {
+      const closeControl = this.shadowRoot?.querySelector('.tab__close') ?? null;
+
+      if (this.closable && !this.disabled) {
+        if (!closeControl) {
+          const control = document.createElement('span');
+          control.className = 'tab__close';
+          control.setAttribute('part', 'close-tab');
+          control.innerHTML = `<svg part="close-tab-icon" xmlns="http://www.w3.org/2000/svg" width="0.875em" height="0.875em" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8 2.146 2.854Z"/></svg>`;
+
+          this.shadowRoot?.querySelector('.tab')?.appendChild(control);
+          control.addEventListener('click', this.#handleCloseButtonClick);
+        }
+      } else if (closeControl) {
+        closeControl.removeEventListener('click', this.#handleCloseButtonClick);
+        closeControl.remove();
       }
     }
   }
@@ -138,6 +142,15 @@ class TabTrigger extends HTMLElement {
     this.setAttribute('role', 'tab');
     this.setAttribute('aria-selected', this.selected.toString());
     this.setAttribute('tabindex', this.disabled || !this.selected ? '-1' : '0');
+
+    this.addEventListener('keydown', this.#handleKeyDown);
+  }
+
+  /**
+   * Lifecycle method that is called when the element is disconnected from the DOM.
+   */
+  disconnectedCallback() {
+    this.removeEventListener('keydown', this.#handleKeyDown);
   }
 
   /**
@@ -157,7 +170,7 @@ class TabTrigger extends HTMLElement {
   }
 
   /**
-   * Prevents the tab from being selected.
+   * Prevents the tab from being selected or closed.
    *
    * @type {boolean}
    * @attribute disabled
@@ -173,7 +186,8 @@ class TabTrigger extends HTMLElement {
   }
 
   /**
-   * Adds a close control that allows the tab and its associated panel to be removed.
+   * Adds a close control and allows the tab and its associated panel to be
+   * removed using the Delete key. Has no effect when the tab is disabled.
    *
    * @type {boolean}
    * @attribute closable
@@ -195,15 +209,44 @@ class TabTrigger extends HTMLElement {
    */
   #handleCloseButtonClick = evt => {
     evt.stopPropagation();
-
-    this.dispatchEvent(
-      new CustomEvent(`tab-close`, {
-        bubbles: true,
-        composed: true,
-        detail: { tab: this }
-      })
-    );
+    this.#dispatchTabClose();
   };
+
+  /**
+   * Handles the Delete key to close a closable, non-disabled tab.
+   *
+   * @param {KeyboardEvent} evt - The keydown event.
+   */
+  #handleKeyDown = evt => {
+    if (
+      evt.key !== 'Delete' ||
+      !this.closable ||
+      this.disabled ||
+      evt.target !== this ||
+      evt.altKey ||
+      evt.ctrlKey ||
+      evt.metaKey ||
+      evt.shiftKey
+    ) {
+      return;
+    }
+
+    evt.preventDefault();
+    this.#dispatchTabClose();
+  };
+
+  /**
+   * Dispatches an event requesting the tab to be closed.
+   */
+  #dispatchTabClose() {
+    const event = new CustomEvent('tab-close', {
+      bubbles: true,
+      composed: true,
+      detail: { tab: this }
+    });
+
+    this.dispatchEvent(event);
+  }
 
   /**
    * Re-applies a property value that may have been set on the element

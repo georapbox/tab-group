@@ -1541,6 +1541,25 @@ describe('tab-group', () => {
       expect(el.querySelectorAll('tab-trigger')[2].selected).to.be.true;
       expect(el.querySelectorAll('tab-panel')[2].hidden).to.be.false;
     });
+
+    it('should remove a closable tab and its panel when pressing Delete', async () => {
+      const el = await fixture(html`
+        <tab-group>
+          <tab-trigger selected>Tab 1</tab-trigger>
+          <tab-panel>Panel 1</tab-panel>
+          <tab-trigger closable>Tab 2</tab-trigger>
+          <tab-panel>Panel 2</tab-panel>
+        </tab-group>
+      `);
+
+      const tab = el.querySelectorAll('tab-trigger')[1];
+
+      await triggerFocusFor(tab);
+      await sendKeys({ press: 'Delete' });
+
+      expect(el.querySelectorAll('tab-trigger')).to.have.length(1);
+      expect(el.querySelectorAll('tab-panel')).to.have.length(1);
+    });
   });
 
   describe('scroll functionality', () => {

@@ -1,4 +1,5 @@
-import { expect, fixture, fixtureCleanup, html, oneEvent } from '@open-wc/testing';
+import { expect, fixture, fixtureCleanup, html, oneEvent, triggerFocusFor } from '@open-wc/testing';
+import { sendKeys } from '@web/test-runner-commands';
 import { TabGroup } from '../src/tab-group.js';
 
 TabGroup.define();
@@ -9,6 +10,7 @@ describe('tab-trigger', () => {
   });
 
   describe('attributes - properties', () => {
+    // selected
     it('reflects attribute "selected" to property "selected"', async () => {
       const el = await fixture(html`<tab-trigger selected></tab-trigger>`);
       expect(el.selected).to.be.true;
@@ -30,6 +32,7 @@ describe('tab-trigger', () => {
       expect(el).to.not.have.attribute('selected');
     });
 
+    // disabled
     it('reflects attribute "disabled" to property "disabled"', async () => {
       const el = await fixture(html`<tab-trigger disabled></tab-trigger>`);
 
@@ -52,6 +55,7 @@ describe('tab-trigger', () => {
       expect(el).to.not.have.attribute('disabled');
     });
 
+    // closable
     it('reflects attribute "closable" to property "closable"', async () => {
       const el = await fixture(html`<tab-trigger closable></tab-trigger>`);
 
@@ -72,6 +76,21 @@ describe('tab-trigger', () => {
       el.closable = false;
 
       expect(el).to.not.have.attribute('closable');
+    });
+
+    it('should not show close control when tab is disabled, even if closable', async () => {
+      const el = await fixture(html`<tab-trigger disabled closable></tab-trigger>`);
+
+      expect(el.closable).to.be.true;
+      expect(el.shadowRoot.querySelector('.tab__close')).to.not.exist;
+
+      el.disabled = false;
+
+      expect(el.shadowRoot.querySelector('.tab__close')).to.exist;
+
+      el.disabled = true;
+
+      expect(el.shadowRoot.querySelector('.tab__close')).to.not.exist;
     });
   });
 
@@ -124,6 +143,20 @@ describe('tab-trigger', () => {
       const closeButton = el.shadowRoot.querySelector('.tab__close');
 
       closeButton.click();
+
+      const { detail } = await listener;
+
+      expect(detail.tab).to.equal(el);
+    });
+
+    it('should fire "tab-close" event when pressing Delete on a closable tab', async () => {
+      const el = await fixture(html`<tab-trigger selected closable></tab-trigger>`);
+
+      await triggerFocusFor(el);
+
+      const listener = oneEvent(el, 'tab-close');
+
+      await sendKeys({ press: 'Delete' });
 
       const { detail } = await listener;
 

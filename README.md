@@ -262,8 +262,8 @@ Represents an individual tab used to select and display its associated `<tab-pan
 | Property | Attribute | Type | Default | Reflects | Description |
 | -------- | --------- | ---- | ------- | -------- | ----------- |
 | `selected` | `selected` | boolean | `false` | Yes | Indicates whether the tab is selected. Only one tab is selected at a time. If multiple tabs are initially marked as selected, the first non-disabled selected tab is used. |
-| `disabled` | `disabled` | boolean | `false` | Yes | Prevents the tab from being selected. |
-| `closable` | `closable` | boolean | `false` | Yes | Adds a close control that allows the tab and its associated panel to be removed. |
+| `disabled` | `disabled` | boolean | `false` | Yes | Prevents the tab from being selected or closed. |
+| `closable` | `closable` | boolean | `false` | Yes | Adds a close control and allows the tab and its associated panel to be removed using the Delete key. Has no effect when the tab is disabled. |
 
 The `selected` property should generally be set only during initial rendering. To change selection programmatically after initialization, use the `<tab-group>` methods.
 
@@ -273,7 +273,7 @@ If no tab is initially selected, the group selects the first non-disabled tab. A
 
 | Name | Type | Description | Event Detail |
 | --- | --- | --- | --- |
-| `tab-close` | `CustomEvent` | Dispatched when the close control of a closable tab is clicked. | `{tab: HTMLElement}` |
+| `tab-close` | `CustomEvent` | Dispatched when a closable tab is closed using its close control or the Delete key. | `{tab: HTMLElement}` |
 
 The `tab-close` event bubbles and is composed, so it can also be listened for on the parent `<tab-group>`.
 

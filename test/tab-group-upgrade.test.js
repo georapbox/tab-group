@@ -14,6 +14,8 @@ describe('tab-group upgrading', () => {
     el.placement = 'start';
     el.noScrollControls = true;
     el.scrollDistance = 100;
+    el.scrollStartLabel = 'Scroll to left';
+    el.scrollEndLabel = 'Scroll to right';
     el.activation = 'manual';
     el.noTabCycling = true;
 
@@ -27,6 +29,8 @@ describe('tab-group upgrading', () => {
     expect(el.getAttribute('placement')).to.equal('start');
     expect(el.getAttribute('no-scroll-controls')).to.equal('');
     expect(el.getAttribute('scroll-distance')).to.equal('100');
+    expect(el.getAttribute('scroll-start-label')).to.equal('Scroll to left');
+    expect(el.getAttribute('scroll-end-label')).to.equal('Scroll to right');
     expect(el.getAttribute('activation')).to.equal('manual');
     expect(el.getAttribute('no-tab-cycling')).to.equal('');
   });
