@@ -635,56 +635,62 @@ class TabGroup extends HTMLElement {
   }
 
   /**
-   * Get the tab that comes before the currently selected one, wrapping around when reaching the first tab.
-   * If the currently selected tab is disabled, the method will skip it.
+   * Gets the previous enabled tab relative to the focused or selected tab.
+   * Wraps to the last tab unless tab cycling is disabled.
    *
-   * @returns {TabTrigger | null} - The previous tab.
+   * @returns {TabTrigger | null} - The previous enabled tab, or null if none is available.
    */
   #prevTab() {
     const tabs = this.#allTabs();
-    let newIdx =
-      this.activation === 'manual'
-        ? tabs.findIndex(tab => tab.matches(':focus')) - 1
-        : tabs.findIndex(tab => tab.selected) - 1;
+    const currentIndex =
+      this.activation === 'manual' ? tabs.findIndex(tab => tab.matches(':focus')) : tabs.findIndex(tab => tab.selected);
 
-    // Keep looping until we find a non-disabled tab.
-    while (tabs[(newIdx + tabs.length) % tabs.length].disabled) {
-      newIdx--;
+    // Start from the end if no tab is currently selected or focused.
+    const startIndex = currentIndex === -1 ? tabs.length : currentIndex;
+
+    for (let i = 1; i <= tabs.length; i++) {
+      const index = startIndex - i;
+
+      if (this.noTabCycling && index < 0) {
+        return null;
+      }
+
+      const tab = tabs[(index + tabs.length) % tabs.length];
+
+      if (!tab.disabled) {
+        return tab;
+      }
     }
 
-    // Stop cycling through tabs if we reach the beginning and tab cycling is disabled.
-    if (this.noTabCycling && newIdx < 0) {
-      return null;
-    }
-
-    // Add `tabs.length` to make sure the index is a positive number and get the modulus to wrap around if necessary.
-    return tabs[(newIdx + tabs.length) % tabs.length];
+    return null;
   }
 
   /**
-   * Get the tab that comes after the currently selected one, wrapping around when reaching the last tab.
-   * If the currently selected tab is disabled, the method will skip it.
+   * Gets the next enabled tab relative to the focused or selected tab.
+   * Wraps to the first tab unless tab cycling is disabled.
    *
-   * @returns {TabTrigger | null} - The next tab.
+   * @returns {TabTrigger | null} - The next enabled tab, or null if none is available.
    */
   #nextTab() {
     const tabs = this.#allTabs();
-    let newIdx =
-      this.activation === 'manual'
-        ? tabs.findIndex(tab => tab.matches(':focus')) + 1
-        : tabs.findIndex(tab => tab.selected) + 1;
+    const currentIndex =
+      this.activation === 'manual' ? tabs.findIndex(tab => tab.matches(':focus')) : tabs.findIndex(tab => tab.selected);
 
-    // Keep looping until we find a non-disabled tab.
-    while (tabs[newIdx % tabs.length].disabled) {
-      newIdx++;
+    for (let i = 1; i <= tabs.length; i++) {
+      const index = currentIndex + i;
+
+      if (this.noTabCycling && index >= tabs.length) {
+        return null;
+      }
+
+      const tab = tabs[index % tabs.length];
+
+      if (!tab.disabled) {
+        return tab;
+      }
     }
 
-    // Stop cycling through tabs if we reach the end and tab cycling is disabled.
-    if (this.noTabCycling && newIdx >= tabs.length) {
-      return null;
-    }
-
-    return tabs[newIdx % tabs.length];
+    return null;
   }
 
   /**
@@ -714,20 +720,21 @@ class TabGroup extends HTMLElement {
   #syncNav() {
     const navContainer = this.shadowRoot?.querySelector('.tab-group__nav');
     const tabsContainer = this.shadowRoot?.querySelector('.tab-group__tabs');
-
     /** @type {HTMLButtonElement[]} */
     const scrollButtons = Array.from(this.shadowRoot?.querySelectorAll('.tab-group__scroll-button') || []);
 
-    if (this.noScrollControls || this.placement === 'start' || this.placement === 'end') {
+    const isVertical = this.placement === 'start' || this.placement === 'end';
+
+    tabsContainer?.setAttribute('aria-orientation', isVertical ? 'vertical' : 'horizontal');
+
+    if (this.noScrollControls || isVertical) {
       this.#stopResizeObserver();
       scrollButtons.forEach(el => (el.hidden = true));
       navContainer?.part.remove('nav--has-scroll-controls');
       navContainer?.classList.remove('tab-group__nav--has-scroll-controls');
-      tabsContainer?.setAttribute('aria-orientation', 'vertical');
     } else {
       this.#startResizeObserver();
       scrollButtons.forEach(el => (el.hidden = false));
-      tabsContainer?.setAttribute('aria-orientation', 'horizontal');
     }
   }
 
