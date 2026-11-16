@@ -60,6 +60,28 @@ template.innerHTML = /* html */ `
   </div>
 `;
 
+const DEFAULT_CLOSE_DESCRIPTION = 'Press Delete to close this tab.';
+
+const closeControlTemplate = document.createElement('template');
+
+closeControlTemplate.innerHTML = /* html */ `
+  <span part="close-tab" class="tab__close">
+    <slot name="close-icon">
+      <svg
+        part="close-tab-icon"
+        xmlns="http://www.w3.org/2000/svg"
+        width="0.875em"
+        height="0.875em"
+        fill="currentColor"
+        viewBox="0 0 16 16"
+        aria-hidden="true"
+      >
+        <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8 2.146 2.854Z"/>
+      </svg>
+    </slot>
+  </span>
+`;
+
 /**
  * Represents an individual tab used to select and display its associated tab panel.
  *
@@ -69,14 +91,18 @@ template.innerHTML = /* html */ `
  * @extends HTMLElement
  *
  * @slot - The visible content of the tab.
+ * @slot close-icon - Custom icon for the close control.
  *
  * @csspart base - The tab's base wrapper.
  * @csspart close-tab - The close control, when the tab is closable.
  * @csspart close-tab-icon - The icon inside the close control.
  *
- * @event {CustomEvent} tab-close - Dispatched when a closable tab is closed using its close control or the Delete key.
+ * @event {CustomEvent} tab-close - Dispatched when the close control is clicked or the Delete key is pressed on a closable tab.
  */
 class TabTrigger extends HTMLElement {
+  /** @type {boolean} */
+  #hasAutoAriaDescription = false;
+
   constructor() {
     super();
 
@@ -111,22 +137,7 @@ class TabTrigger extends HTMLElement {
     }
 
     if ((name === 'closable' || name === 'disabled') && oldValue !== newValue) {
-      const closeControl = this.shadowRoot?.querySelector('.tab__close') ?? null;
-
-      if (this.closable && !this.disabled) {
-        if (!closeControl) {
-          const control = document.createElement('span');
-          control.className = 'tab__close';
-          control.setAttribute('part', 'close-tab');
-          control.innerHTML = `<svg part="close-tab-icon" xmlns="http://www.w3.org/2000/svg" width="0.875em" height="0.875em" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8 2.146 2.854Z"/></svg>`;
-
-          this.shadowRoot?.querySelector('.tab')?.appendChild(control);
-          control.addEventListener('click', this.#handleCloseButtonClick);
-        }
-      } else if (closeControl) {
-        closeControl.removeEventListener('click', this.#handleCloseButtonClick);
-        closeControl.remove();
-      }
+      this.#syncCloseControl();
     }
   }
 
@@ -142,6 +153,8 @@ class TabTrigger extends HTMLElement {
     this.setAttribute('role', 'tab');
     this.setAttribute('aria-selected', this.selected.toString());
     this.setAttribute('tabindex', this.disabled || !this.selected ? '-1' : '0');
+
+    this.#syncCloseControl();
 
     this.addEventListener('keydown', this.#handleKeyDown);
   }
@@ -203,11 +216,51 @@ class TabTrigger extends HTMLElement {
   }
 
   /**
-   * Handles the click event on the close button.
+   * Syncs the close control and its accessibility attributes.
+   */
+  #syncCloseControl() {
+    const closeControl = this.shadowRoot?.querySelector('.tab__close') ?? null;
+
+    if (this.closable && !this.disabled) {
+      this.setAttribute('aria-keyshortcuts', 'Delete');
+
+      if (!this.hasAttribute('aria-description')) {
+        this.setAttribute('aria-description', DEFAULT_CLOSE_DESCRIPTION);
+        this.#hasAutoAriaDescription = true;
+      }
+
+      if (!closeControl) {
+        const newCloseControl = closeControlTemplate.content.querySelector('.tab__close')?.cloneNode(true);
+
+        if (newCloseControl) {
+          newCloseControl.addEventListener('click', this.#handleCloseControlClick);
+          this.shadowRoot?.querySelector('.tab')?.appendChild(newCloseControl);
+        }
+      }
+    } else {
+      this.removeAttribute('aria-keyshortcuts');
+
+      if (this.#hasAutoAriaDescription) {
+        if (this.getAttribute('aria-description') === DEFAULT_CLOSE_DESCRIPTION) {
+          this.removeAttribute('aria-description');
+        }
+
+        this.#hasAutoAriaDescription = false;
+      }
+
+      if (closeControl) {
+        closeControl.removeEventListener('click', this.#handleCloseControlClick);
+        closeControl.remove();
+      }
+    }
+  }
+
+  /**
+   * Handles the click event on the close control.
    *
    * @param {Event} evt - The click event.
    */
-  #handleCloseButtonClick = evt => {
+  #handleCloseControlClick = evt => {
     evt.stopPropagation();
     this.#dispatchTabClose();
   };

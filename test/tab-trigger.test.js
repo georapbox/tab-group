@@ -9,6 +9,59 @@ describe('tab-trigger', () => {
     fixtureCleanup();
   });
 
+  describe('accessibility', () => {
+    it('should add accessibility attributes when closable', async () => {
+      const el = await fixture(html`<tab-trigger closable>Tab 1</tab-trigger>`);
+
+      expect(el.getAttribute('aria-keyshortcuts')).to.equal('Delete');
+      expect(el.getAttribute('aria-description')).to.equal('Press Delete to close this tab.');
+    });
+
+    it('should not add close accessibility attributes when closable but disabled', async () => {
+      const el = await fixture(html`<tab-trigger disabled closable>Tab 1</tab-trigger>`);
+
+      expect(el.hasAttribute('aria-keyshortcuts')).to.be.false;
+      expect(el.hasAttribute('aria-description')).to.be.false;
+
+      el.disabled = false;
+
+      expect(el.getAttribute('aria-keyshortcuts')).to.equal('Delete');
+      expect(el.getAttribute('aria-description')).to.equal('Press Delete to close this tab.');
+    });
+
+    it('should remove generated accessibility attributes when no longer closable', async () => {
+      const el = await fixture(html`<tab-trigger closable>Tab 1</tab-trigger>`);
+
+      el.closable = false;
+
+      expect(el.hasAttribute('aria-keyshortcuts')).to.be.false;
+      expect(el.hasAttribute('aria-description')).to.be.false;
+    });
+
+    it('should preserve a custom aria-description', async () => {
+      const el = await fixture(html`
+        <tab-trigger closable aria-description="Custom close instructions"> Tab 1 </tab-trigger>
+      `);
+
+      expect(el.getAttribute('aria-description')).to.equal('Custom close instructions');
+      expect(el.getAttribute('aria-keyshortcuts')).to.equal('Delete');
+
+      el.closable = false;
+
+      expect(el.getAttribute('aria-description')).to.equal('Custom close instructions');
+      expect(el.hasAttribute('aria-keyshortcuts')).to.be.false;
+    });
+
+    it('should preserve a custom aria-description added after initialization', async () => {
+      const el = await fixture(html`<tab-trigger closable>Tab 1</tab-trigger>`);
+
+      el.setAttribute('aria-description', 'Custom close instructions');
+      el.closable = false;
+
+      expect(el.getAttribute('aria-description')).to.equal('Custom close instructions');
+    });
+  });
+
   describe('attributes - properties', () => {
     // selected
     it('reflects attribute "selected" to property "selected"', async () => {
@@ -110,6 +163,13 @@ describe('tab-trigger', () => {
       el.appendChild(tabText);
 
       expect(slot.assignedNodes()).to.include(tabText);
+    });
+
+    it('should have a "close-icon" slot when closable', async () => {
+      const el = await fixture(html`<tab-trigger closable></tab-trigger>`);
+      const slot = el.shadowRoot.querySelector('slot[name="close-icon"]');
+
+      expect(slot).to.exist;
     });
   });
 

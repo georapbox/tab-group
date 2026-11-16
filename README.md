@@ -273,7 +273,7 @@ If no tab is initially selected, the group selects the first non-disabled tab. A
 
 | Name | Type | Description | Event Detail |
 | --- | --- | --- | --- |
-| `tab-close` | `CustomEvent` | Dispatched when a closable tab is closed using its close control or the Delete key. | `{tab: HTMLElement}` |
+| `tab-close` | `CustomEvent` | Dispatched when the close control is clicked or the Delete key is pressed on a closable tab. | `{tab: HTMLElement}` |
 
 The `tab-close` event bubbles and is composed, so it can also be listened for on the parent `<tab-group>`.
 
@@ -291,9 +291,20 @@ Closing a selected tab may subsequently cause a `tab-change` event if the group'
 
 | Name | Description |
 | --- | --- |
-| Default | The visible content of the tab. |
+| (default) | The visible content of the tab. |
+| `close-icon` | Custom icon for the close control. |
 
 Each `<tab-trigger>` is automatically assigned to the `tab` slot of its parent `<tab-group>`.
+
+> [!TIP]
+> When providing a decorative close icon, use `aria-hidden="true"` to prevent it from being announced by screen readers.
+>
+> ```html
+> <tab-trigger closable>
+>   Settings
+>   <span slot="close-icon" aria-hidden="true">×</span>
+> </tab-trigger>
+> ```
 
 #### CSS Parts
 
@@ -317,7 +328,7 @@ The element does not expose additional component-specific properties, methods, o
 
 | Name | Description |
 | --- | --- |
-| Default | The content displayed inside the tab panel. |
+| (default) | The content displayed inside the tab panel. |
 
 Each `<tab-panel>` is automatically assigned to the `panel` slot of its parent `<tab-group>`.
 
