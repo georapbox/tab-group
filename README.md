@@ -225,6 +225,23 @@ group.addEventListener('tab-change', event => {
 | --- | --- |
 | `tab` | Contains the `<tab-trigger>` elements. The slot attribute is assigned automatically by each trigger. |
 | `panel` | Contains the `<tab-panel>` elements. The slot attribute is assigned automatically by each panel. |
+| `scroll-start-icon` | Custom icon for the start scroll button. |
+| `scroll-end-icon` | Custom icon for the end scroll button. |
+
+Custom scroll icons must be direct children of `<tab-group>`. Place them before the first tab/panel pair or after the last one to preserve the required adjacency between each `<tab-trigger>` and its associated `<tab-panel>`.
+
+```html
+<tab-group>
+  <span slot="scroll-start-icon" aria-hidden="true">←</span>
+  <span slot="scroll-end-icon" aria-hidden="true">→</span>
+
+  <tab-trigger>Tab 1</tab-trigger>
+  <tab-panel>Panel 1</tab-panel>
+
+  <tab-trigger>Tab 2</tab-trigger>
+  <tab-panel>Panel 2</tab-panel>
+</tab-group>
+```
 
 #### CSS Parts
 
@@ -241,6 +258,9 @@ group.addEventListener('tab-change', event => {
 | `scroll-button-icon--end` | The icon for the end scroll button. |
 | `tabs` | The container holding the tab triggers. |
 | `panels` | The container holding the tab panels. |
+
+> [!NOTE]
+> The `scroll-button-icon`, `scroll-button-icon--start`, and `scroll-button-icon--end` CSS Parts apply only to the default SVG icons. Custom icons provided through the corresponding slots replace these SVGs and must be styled directly, rather than through `::part()`.
 
 #### CSS Custom Properties
 
@@ -313,6 +333,9 @@ Each `<tab-trigger>` is automatically assigned to the `tab` slot of its parent `
 | `base` | The tab's base wrapper. |
 | `close-tab` | The close control, when the tab is closable. |
 | `close-tab-icon` | The icon inside the close control. |
+
+> [!NOTE]
+> The `close-tab-icon` CSS Part applies only to the default SVG icon. Custom icons provided through the `close-icon` slot replace the default SVG and must be styled directly, rather than through `::part()`.
 
 ### `<tab-panel>`
 

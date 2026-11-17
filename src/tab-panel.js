@@ -22,9 +22,7 @@ const styles = /* css */ `
 const template = document.createElement('template');
 
 template.innerHTML = /* html */ `
-  <style>
-    ${styles}
-  </style>
+  <style>${styles}</style>
 
   <div part="base" class="tab-panel">
     <slot></slot>

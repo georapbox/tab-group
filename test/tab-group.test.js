@@ -339,6 +339,20 @@ describe('tab-group', () => {
       expect(el.querySelector('tab-trigger')).to.have.attribute('slot', 'tab');
       expect(el.querySelector('tab-panel')).to.have.attribute('slot', 'panel');
     });
+
+    it('should have "scroll-start-icon" slot', async () => {
+      const el = await fixture(html`<tab-group></tab-group>`);
+      const slot = el.shadowRoot.querySelector('slot[name="scroll-start-icon"]');
+
+      expect(slot).to.exist;
+    });
+
+    it('should have "scroll-end-icon" slot', async () => {
+      const el = await fixture(html`<tab-group></tab-group>`);
+      const slot = el.shadowRoot.querySelector('slot[name="scroll-end-icon"]');
+
+      expect(slot).to.exist;
+    });
   });
 
   describe('CSS Parts', () => {

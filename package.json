@@ -1,7 +1,7 @@
 {
   "name": "@georapbox/tab-group",
   "version": "1.0.0",
-  "description": "A custom element to create a group of tabs and tab panels.",
+  "description": "A custom element for creating accessible, keyboard-navigable tabs and tab panels.",
   "type": "module",
   "main": "dist/tab-group.js",
   "unpkg": "dist/tab-group.js",
@@ -47,7 +47,9 @@
     "web component",
     "tabs",
     "tab panels",
-    "tab group"
+    "tab group",
+    "accessibility",
+    "keyboard navigation"
   ],
   "author": {
     "name": "George Raptis",

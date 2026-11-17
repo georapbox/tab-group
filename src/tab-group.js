@@ -157,58 +157,28 @@ const styles = /* css */ `
 const template = document.createElement('template');
 
 template.innerHTML = /* html */ `
-  <style>
-    ${styles}
-  </style>
+  <style>${styles}</style>
 
   <div part="base" class="tab-group">
     <div part="nav" class="tab-group__nav">
-      <button
-        type="button"
-        part="scroll-button scroll-button--start"
-        class="tab-group__scroll-button tab-group__scroll-button--start"
-        aria-label="Scroll tabs towards start"
-      >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="1em"
-          height="1em"
-          fill="currentColor"
-          viewBox="0 0 16 16"
-          aria-hidden="true"
-          part="scroll-button-icon scroll-button-icon--start"
-        >
-          <path
-            fill-rule="evenodd"
-            d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z"
-          />
-        </svg>
+      <button type="button" part="scroll-button scroll-button--start" class="tab-group__scroll-button tab-group__scroll-button--start" aria-label="Scroll tabs towards start">
+        <slot name="scroll-start-icon">
+          <svg part="scroll-button-icon scroll-button-icon--start" aria-hidden="true" width="1em" height="1em" viewBox="0 0 16 16" fill="currentColor">
+            <path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z" />
+          </svg>
+        </slot>
       </button>
 
       <div part="tabs" class="tab-group__tabs" role="tablist" tabindex="-1">
         <slot name="tab"></slot>
       </div>
 
-      <button
-        type="button"
-        part="scroll-button scroll-button--end"
-        class="tab-group__scroll-button tab-group__scroll-button--end"
-        aria-label="Scroll tabs towards end"
-      >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="1rem"
-          height="1em"
-          fill="currentColor"
-          viewBox="0 0 16 16"
-          aria-hidden="true"
-          part="scroll-button-icon scroll-button-icon--end"
-        >
-          <path
-            fill-rule="evenodd"
-            d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z"
-          />
-        </svg>
+      <button type="button" part="scroll-button scroll-button--end" class="tab-group__scroll-button tab-group__scroll-button--end" aria-label="Scroll tabs towards end">
+        <slot name="scroll-end-icon">
+          <svg part="scroll-button-icon scroll-button-icon--end" aria-hidden="true" width="1rem" height="1em" viewBox="0 0 16 16" fill="currentColor">
+            <path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z" />
+          </svg>
+        </slot>
       </button>
     </div>
 
@@ -229,6 +199,8 @@ template.innerHTML = /* html */ `
  *
  * @slot tab - Contains the tab triggers. Assigned automatically by each `<tab-trigger>`.
  * @slot panel - Contains the tab panels. Assigned automatically by each `<tab-panel>`.
+ * @slot scroll-start-icon - Custom icon for the start scroll button.
+ * @slot scroll-end-icon - Custom icon for the end scroll button.
  *
  * @csspart base - The tab group's base wrapper.
  * @csspart nav - The navigation container.
