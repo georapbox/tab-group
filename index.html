@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>&lt;tab-group&gt;</title>
+  <meta name="description" content="A custom element for creating accessible, keyboard-navigable tabs and tab panels.">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="stylesheet" href="lib/highlight/highlight-github.css">
+  <link rel="stylesheet" href="css/water.css">
+  <link rel="stylesheet" href="css/main.css">
+  <script src="js/main.js" type="module"></script>
+  <script src="lib/highlight/highlight.min.js" defer></script>
+  <script>document.addEventListener('DOMContentLoaded', () => window.hljs.highlightAll());</script>
+</head>
+<body class="no-js">
+  <script>document.body.classList.remove('no-js');</script>
+  <noscript>
+    <div class="noscript-banner">This demo requires JavaScript to work.</div>
+  </noscript>
+
+  <h1>&lt;tab-group&gt;</h1>
+
+  <div class="component-description">
+    <p>A custom element for creating accessible, keyboard-navigable tabs and tab panels.</p>
+    <p><a href="https://github.com/georapbox/tab-group" target="_blank" rel="noreferrer noopener">Source code & documentation</a></p>
+  </div>
+
+  <h2>Demo</h2>
+
+  <p>Open your browser's developer console to inspect the events dispatched by the component.</p>
+
+  <browser-window url="https://github.com/georapbox/tab-group" icon>
+    <tab-group>
+      <tab-trigger id="tab-1">Tab 1</tab-trigger>
+      <tab-panel>This is the tab panel for <strong>Tab 1</strong>.</tab-panel>
+
+      <tab-trigger id="tab-2">Tab 2</tab-trigger>
+      <tab-panel>This is the tab panel for <strong>Tab 2</strong>.</tab-panel>
+
+      <tab-trigger id="tab-3">Tab 3</tab-trigger>
+      <tab-panel>This is the tab panel for <strong>Tab 3</strong>.</tab-panel>
+
+      <tab-trigger id="tab-4" disabled>Tab 4 (disabled)</tab-trigger>
+      <tab-panel>This is the tab panel for <strong>Tab 4 (disabled)</strong>.</tab-panel>
+
+      <tab-trigger id="tab-5" closable>Tab 5 (closable)</tab-trigger>
+      <tab-panel>This is the tab panel for <strong>Tab 5 (closable)</strong>.</tab-panel>
+
+      <tab-trigger id="tab-6">Tab 6</tab-trigger>
+      <tab-panel>This is the tab panel for <strong>Tab 6</strong>.</tab-panel>
+
+      <tab-trigger id="tab-7">Tab 7</tab-trigger>
+      <tab-panel>This is the tab panel for <strong>Tab 7</strong>.</tab-panel>
+
+      <tab-trigger id="tab-8" disabled closable>Tab 8 (disabled + closable)</tab-trigger>
+      <tab-panel>This is the tab panel for <strong>Tab 8 (disabled + closable)</strong>.</tab-panel>
+
+      <tab-trigger id="tab-9">Tab 9</tab-trigger>
+      <tab-panel>This is the tab panel for <strong>Tab 9</strong>.</tab-panel>
+
+      <tab-trigger id="tab-10">Tab 10</tab-trigger>
+      <tab-panel>This is the tab panel for <strong>Tab 10</strong>.</tab-panel>
+    </tab-group>
+  </browser-window>
+
+  <p class="nav-instructions">
+    <small><em>Navigate tabs with <kbd>Tab</kbd> and <kbd>Shift</kbd> + <kbd>Tab</kbd> keys or using <kbd>Arrow</kbd> keys.</em></small>
+  </p>
+
+  <details open>
+    <summary>Customize tab group</summary>
+
+    <form autocomplete="off">
+      <fieldset style="margin-bottom: 1.25rem;">
+        <legend>Attributes</legend>
+        <div class="form-row">
+          <div class="form-col">
+            <label for="placement">placement</label>
+            <select id="placement" name="placement">
+              <option value="top">top</option>
+              <option value="bottom">bottom</option>
+              <option value="start">start</option>
+              <option value="end">end</option>
+            </select>
+          </div>
+          <div class="form-col">
+            <label for="activation">activation</label>
+            <select id="activation" name="activation">
+              <option value="auto">auto</option>
+              <option value="manual">manual</option>
+            </select>
+          </div>
+          <div class="form-col">
+            <label for="scroll-distance">scroll-distance</label>
+            <input type="number" id="scroll-distance" name="scroll-distance" min="0" value="200">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-col" style="flex: initial;">
+            <div>
+              <input type="checkbox" id="no-scroll-controls" name="no-scroll-controls">
+              <label for="no-scroll-controls">no-scroll-controls</label>
+            </div>
+          </div>
+          <div class="form-col" style="flex: initial;">
+            <div>
+              <input type="checkbox" id="no-tab-cycling" name="no-tab-cycling">
+              <label for="no-tab-cycling">no-tab-cycling</label>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="form-row">
+        <div class="form-col">
+          <div>
+            <input type="checkbox" id="custom-style" name="custom-style">
+            <label for="custom-style">Apply custom styling</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        Directionality:
+        <div style="display: flex; column-gap: 0.5rem; flex-wrap: wrap;">
+          <div>
+            <input type="radio" id="ltr" name="dir" value="ltr" checked>
+            <label for="ltr">left to right (ltr)</label><br />
+          </div>
+          <div>
+            <input type="radio" id="rtl" name="dir" value="rtl">
+            <label for="rtl">right to left (rtl)</label><br />
+          </div>
+        </div>
+      </div>
+    </form>
+  </details>
+
+  <details class="source-code">
+    <summary>Source code</summary>
+
+    <h4>HTML</h4>
+<pre><code>&lt;tab-group&gt;
+  &lt;tab-trigger id="tab-1"&gt;Tab 1&lt;/tab-trigger&gt;
+  &lt;tab-panel&gt;This is the tab panel for &lt;strong&gt;Tab 1&lt;/strong&gt;.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger id="tab-2"&gt;Tab 2&lt;/tab-trigger&gt;
+  &lt;tab-panel&gt;This is the tab panel for &lt;strong&gt;Tab 2&lt;/strong&gt;.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger id="tab-3"&gt;Tab 3&lt;/tab-trigger&gt;
+  &lt;tab-panel&gt;This is the tab panel for &lt;strong&gt;Tab 3&lt;/strong&gt;.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger id="tab-4" disabled&gt;Tab 4 (disabled)&lt;/tab-trigger&gt;
+  &lt;tab-panel&gt;This is the tab panel for &lt;strong&gt;Tab 4 (disabled)&lt;/strong&gt;.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger id="tab-5" closable&gt;Tab 5 (closable)&lt;/tab-trigger&gt;
+  &lt;tab-panel&gt;This is the tab panel for &lt;strong&gt;Tab 5 (closable)&lt;/strong&gt;.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger id="tab-6"&gt;Tab 6&lt;/tab-trigger&gt;
+  &lt;tab-panel&gt;This is the tab panel for &lt;strong&gt;Tab 6&lt;/strong&gt;.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger id="tab-7"&gt;Tab 7&lt;/tab-trigger&gt;
+  &lt;tab-panel&gt;This is the tab panel for &lt;strong&gt;Tab 7&lt;/strong&gt;.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger id="tab-8" disabled closable&gt;Tab 8 (disabled + closable)&lt;/tab-trigger&gt;
+  &lt;tab-panel&gt;This is the tab panel for &lt;strong&gt;Tab 8 (disabled + closable)&lt;/strong&gt;.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger id="tab-9"&gt;Tab 9&lt;/tab-trigger&gt;
+  &lt;tab-panel&gt;This is the tab panel for &lt;strong&gt;Tab 9&lt;/strong&gt;.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger id="tab-10"&gt;Tab 10&lt;/tab-trigger&gt;
+  &lt;tab-panel&gt;This is the tab panel for &lt;strong&gt;Tab 10&lt;/strong&gt;.&lt;/tab-panel&gt;
+&lt;/tab-group&gt;</code></pre>
+
+  <h4>CSS</h4>
+  <p>This is some custom styling applied to the components when you check the <a href="#custom-style"><em>Custom styling</em></a> checkbox from the form above.</p>
+
+<pre><code>tab-group {
+  --tab-group-selected-tab-color: var(--background-body);
+  --tab-group-selected-tab-background-color: #005fcc;
+  --tab-group-border-color: var(--border);
+  --tab-group-bg-color: #ffffff;
+  --tab-group-scroll-button-inline-offset: 0.25rem;
+
+  border: 1px solid var(--tab-group-border-color);
+  border-radius: 0.25rem;
+  background-color: var(--tab-group-bg-color);
+  overflow: hidden;
+}
+
+tab-group::part(scroll-button) {
+  border-radius: 0.25rem;
+}
+
+tab-group::part(tabs) {
+  padding: 0.5rem;
+}
+
+tab-group::part(panels) {
+  padding: 1rem;
+  border-width: 1px 0 0 0;
+  border-style: solid;
+  border-color: var(--tab-group-border-color);
+}
+
+tab-group[placement="bottom"]::part(panels) {
+  border-width: 0 0 1px 0;
+}
+
+tab-group[placement="start"]::part(panels) {
+  border-width: 0 0 0 1px;
+}
+
+tab-group[placement="end"]::part(panels) {
+  border-width: 0 1px 0 0;
+}
+
+tab-group tab-trigger::part(base) {
+  border-radius: 0.25rem;
+}
+
+tab-group[placement="top"] tab-trigger,
+tab-group[placement="bottom"] tab-trigger {
+  margin: 0 0.25rem;
+}
+
+tab-group[placement="start"] tab-trigger,
+tab-group[placement="end"] tab-trigger {
+  margin: 0.25rem 0;
+}
+
+tab-group tab-trigger[selected]::part(close-tab) {
+  color: var(--tab-group-selected-tab-color);
+}
+
+@media (prefers-color-scheme: dark) {
+  tab-group {
+    --tab-group-selected-tab-background-color: #99c8ff;
+    --tab-group-bg-color: #202125;
+    --tab-group-border-color: #494c50;
+  }
+}
+</code></pre>
+  </details>
+
+  <h2>License</h2>
+  <p>Licensed under the <a href="https://github.com/georapbox/tab-group/blob/main/LICENSE" target="_blank" rel="noreferrer noopener">The MIT License (MIT)</a></p>
+</body>
+</html>
