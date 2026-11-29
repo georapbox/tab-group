@@ -13,19 +13,15 @@ A set of three custom elements for creating tabbed interfaces: `<tab-group>`, `<
 
 ## Installation
 
-Install the package using npm:
-
 ```sh
 npm install @georapbox/tab-group
 ```
 
 ## Registration
 
-The package exports the `TabGroup` class without automatically registering any custom elements. This gives you control over when and where the elements are defined.
+The package exports the `TabGroup` class without registering the custom elements by default.
 
 ### Manual registration
-
-Import the `TabGroup` class and call its static `define()` method:
 
 ```js
 import { TabGroup } from '@georapbox/tab-group';
@@ -39,43 +35,26 @@ This registers all three custom elements in the global `customElements` registry
 - `<tab-trigger>`
 - `<tab-panel>`
 
-You only need to call `TabGroup.define()` once. The method skips elements that are already registered under their respective names.
+The method skips elements whose tag names are already defined in the specified registry.
 
-### Automatic registration
+#### Registration options
 
-If you don't need control over registration, import the convenience entry point:
+The static `define()` method accepts an optional configuration object:
 
-```js
-import '@georapbox/tab-group/define';
-```
+| Option | Type | Default | Description |
+| ------ | ---- | ------- | ----------- |
+| `prefix` | string | `""` | Prefix to prepend to all three custom element names. |
+| `registry` | CustomElementRegistry | `globalThis.customElements` | The registry in which to define the elements. |
 
-This automatically registers all three custom elements with their default names.
-
-You can also import the `TabGroup` class from this entry point:
-
-```js
-import { TabGroup } from '@georapbox/tab-group/define';
-```
-
-There is no need to call `TabGroup.define()` when using this entry point.
-
-### Custom element names
-
-You can provide a `prefix` to register the elements under different names:
+Alternatively, to register the elements with a custom tag name prefix:
 
 ```js
-import { TabGroup } from '@georapbox/tab-group';
-
 TabGroup.define({ prefix: 'my' });
 ```
 
-This registers:
+This registers `<my-tab-group>`, `<my-tab-trigger>`, and `<my-tab-panel>`.
 
-- `<my-tab-group>`
-- `<my-tab-trigger>`
-- `<my-tab-panel>`
-
-You must use the corresponding prefixed names in your HTML:
+Use the corresponding prefixed names in your HTML:
 
 ```html
 <my-tab-group>
@@ -85,24 +64,16 @@ You must use the corresponding prefixed names in your HTML:
 ```
 
 > [!NOTE]
-> A custom element constructor can only be registered under one name within the same registry. Choose either the default names or a custom prefix for a given registry. Registering the same classes under different names in that registry is not supported.
+> Choose either the default names or a custom prefix for a given registry.
+> A custom element constructor cannot be registered under multiple names within the same registry.
 
-### Custom element registry
+### Automatic registration
 
-You can specify a custom element registry using the `registry` option:
+Import the `/define` entry point to automatically register all three custom elements with their default tag names.
 
 ```js
-import { TabGroup } from '@georapbox/tab-group';
-
-const registry = new CustomElementRegistry();
-
-TabGroup.define({ registry });
+import '@georapbox/tab-group/define';
 ```
-
-By default, the global `customElements` registry is used. You can also provide a [scoped custom element registry](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#scoped_custom_element_registries) to register the elements within a specific scope.
-
-> [!NOTE]
-> Scoped registries must be associated with a DOM scope before their registered elements can be used. Check browser compatibility if you need to support older browsers.
 
 ## Usage
 
@@ -168,13 +139,6 @@ The container element responsible for tab selection, navigation, scrolling, and 
 | `define` | Static | Registers the tab group, trigger, and panel custom elements in the specified registry, unless already defined. | `options?: { prefix?: string, registry?: CustomElementRegistry }` |
 | `selectTab` | Instance | Selects the given tab. Does nothing if the tab is disabled, already selected, or does not belong to the group. | `tab: HTMLElement` |
 | `selectTabByIndex` | Instance | Selects the tab at the specified zero-based index. Does nothing if the index does not identify a selectable tab. | `index: number` |
-
-The `define()` method accepts two optional settings:
-
-| Option | Type | Default | Description |
-| --- | --- | --- | --- |
-| `prefix` | string | `''` | Prefix added to all three custom element names. |
-| `registry` | `CustomElementRegistry` | `customElements` | The registry in which the elements are defined. |
 
 To select a tab programmatically, use `selectTab()` or `selectTabByIndex()` instead of updating the `selected` attribute directly. These methods keep tab selection and panel visibility synchronized.
 
