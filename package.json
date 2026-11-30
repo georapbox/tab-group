@@ -44,8 +44,8 @@
     "prepublishOnly": "npm-run-all lint format:check test"
   },
   "keywords": [
-    "custom element",
-    "web component",
+    "custom-elements",
+    "web-components",
     "tabs",
     "tab panels",
     "tab group",

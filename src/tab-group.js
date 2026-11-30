@@ -7,20 +7,10 @@ const styles = /* css */ `
   :host {
     --tab-group-selected-tab-color: #005fcc;
     --tab-group-selected-tab-background-color: transparent;
-    --tab-group-tabs-scroll-behavior: smooth;
-    --tab-group-scroll-button-width: 2.125em;
-    --tab-group-scroll-button-height: 2.125em;
-    --tab-group-scroll-button-inline-offset: 0rem;
 
     box-sizing: border-box;
     display: block;
     contain: content;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    :host {
-      --tab-group-tabs-scroll-behavior: auto;
-    }
   }
 
   :host([hidden]),
@@ -37,63 +27,23 @@ const styles = /* css */ `
 
   .tab-group {
     display: flex;
+    flex-direction: column;
     width: 100%;
-  }
-
-  .tab-group__nav {
-    position: relative;
-  }
-
-  .tab-group__nav--has-scroll-controls {
-    padding: 0 calc(var(--tab-group-scroll-button-width) + var(--tab-group-scroll-button-inline-offset));
-  }
-
-  .tab-group__scroll-button {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    width: var(--tab-group-scroll-button-width);
-    height: var(--tab-group-scroll-button-height);
-    padding: 0; /* Required for iOS, otherwise the svg is not visible: https://stackoverflow.com/questions/66532071/flex-svg-behaving-strange-in-ios-safari-14-0-3 */
-    border: 0;
-    z-index: 1;
-    background-color: transparent;
-    font-size: inherit;
-    cursor: pointer;
-    color: currentColor;
-  }
-
-  .tab-group__scroll-button--start {
-    left: var(--tab-group-scroll-button-inline-offset);
-  }
-
-  .tab-group__scroll-button--end {
-    right: var(--tab-group-scroll-button-inline-offset);
-  }
-
-  :host([dir="rtl"]) .tab-group__scroll-button--start,
-  :host(:dir(rtl)) .tab-group__scroll-button--start {
-    right: var(--tab-group-scroll-button-inline-offset);
-    left: auto;
-    transform: translateY(-50%) rotate(180deg);
-  }
-
-  :host([dir="rtl"]) .tab-group__scroll-button--end,
-  :host(:dir(rtl)) .tab-group__scroll-button--end {
-    left: var(--tab-group-scroll-button-inline-offset);
-    right: auto;
-    transform: translateY(-50%) rotate(180deg);
   }
 
   .tab-group__tabs {
     display: flex;
+    min-width: 0;
     padding: 0.25rem;
     overflow-x: auto;
-    scroll-behavior: var(--tab-group-tabs-scroll-behavior);
+    scroll-behavior: smooth;
     scrollbar-width: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tab-group__tabs {
+      scroll-behavior: auto;
+    }
   }
 
   .tab-group__tabs::-webkit-scrollbar {
@@ -104,53 +54,32 @@ const styles = /* css */ `
     padding: 1rem 0;
   }
 
-  /* placement="top" */
-  .tab-group,
-  :host([placement="top"]) .tab-group {
-    flex-direction: column;
-  }
-
   /* placement="bottom" */
-  :host([placement="bottom"]) .tab-group {
-    flex-direction: column;
-  }
-
-  :host([placement="bottom"]) .tab-group__nav {
+  :host([placement="bottom"]) .tab-group__tabs {
     order: 1;
   }
 
-  /* placement="start" */
-  :host([placement="start"]) .tab-group {
-    flex-direction: row;
-  }
-
-  :host([placement="start"]) .tab-group__tabs {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  :host([placement="start"]) .tab-group__panels {
-    flex: 1;
-    padding: 0 1rem;
-  }
-
-  /* placement="end" */
+  /* placement="start" and placement="end" */
+  :host([placement="start"]) .tab-group,
   :host([placement="end"]) .tab-group {
     flex-direction: row;
   }
 
-  :host([placement="end"]) .tab-group__nav {
-    order: 1;
-  }
-
+  :host([placement="start"]) .tab-group__tabs,
   :host([placement="end"]) .tab-group__tabs {
     flex-direction: column;
     align-items: flex-start;
   }
 
+  :host([placement="start"]) .tab-group__panels,
   :host([placement="end"]) .tab-group__panels {
     flex: 1;
     padding: 0 1rem;
+  }
+
+  /* placement="end" */
+  :host([placement="end"]) .tab-group__tabs {
+    order: 1;
   }
 `;
 
@@ -160,26 +89,8 @@ template.innerHTML = /* html */ `
   <style>${styles}</style>
 
   <div part="base" class="tab-group">
-    <div part="nav" class="tab-group__nav">
-      <button type="button" part="scroll-button scroll-button--start" class="tab-group__scroll-button tab-group__scroll-button--start" aria-label="Scroll tabs towards start">
-        <slot name="scroll-start-icon">
-          <svg part="scroll-button-icon scroll-button-icon--start" aria-hidden="true" width="1em" height="1em" viewBox="0 0 16 16" fill="currentColor">
-            <path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z" />
-          </svg>
-        </slot>
-      </button>
-
-      <div part="tabs" class="tab-group__tabs" role="tablist" tabindex="-1">
-        <slot name="tab"></slot>
-      </div>
-
-      <button type="button" part="scroll-button scroll-button--end" class="tab-group__scroll-button tab-group__scroll-button--end" aria-label="Scroll tabs towards end">
-        <slot name="scroll-end-icon">
-          <svg part="scroll-button-icon scroll-button-icon--end" aria-hidden="true" width="1rem" height="1em" viewBox="0 0 16 16" fill="currentColor">
-            <path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z" />
-          </svg>
-        </slot>
-      </button>
+    <div part="tabs" class="tab-group__tabs" role="tablist" tabindex="-1">
+      <slot name="tab"></slot>
     </div>
 
     <div part="panels" class="tab-group__panels">
@@ -189,8 +100,8 @@ template.innerHTML = /* html */ `
 `;
 
 /**
- * Container element responsible for tab selection, navigation, scrolling,
- * and managing relationships between tabs and their panels.
+ * Container element responsible for tab selection, and managing
+ * relationships between tabs and their panels.
  *
  * @see https://github.com/georapbox/tab-group#readme
  *
@@ -199,37 +110,17 @@ template.innerHTML = /* html */ `
  *
  * @slot tab - Contains the tab triggers. Assigned automatically by each `<tab-trigger>`.
  * @slot panel - Contains the tab panels. Assigned automatically by each `<tab-panel>`.
- * @slot scroll-start-icon - Custom icon for the start scroll button.
- * @slot scroll-end-icon - Custom icon for the end scroll button.
  *
  * @csspart base - The tab group's base wrapper.
- * @csspart nav - The navigation container.
- * @csspart nav--has-scroll-controls - The navigation container when tabs overflow and scroll controls are enabled.
- * @csspart scroll-button - The scroll buttons.
- * @csspart scroll-button--start - The button for scrolling towards the start.
- * @csspart scroll-button--end - The button for scrolling towards the end.
- * @csspart scroll-button-icon - The scroll button icons.
- * @csspart scroll-button-icon--start - The icon for the start scroll button.
- * @csspart scroll-button-icon--end - The icon for the end scroll button.
  * @csspart tabs - The container holding the tab triggers.
  * @csspart panels - The container holding the tab panels.
  *
  * @cssproperty [--tab-group-selected-tab-color=#005fcc] - Text color of the selected tab.
  * @cssproperty [--tab-group-selected-tab-background-color=transparent] - Background color of the selected tab.
- * @cssproperty [--tab-group-tabs-scroll-behavior=smooth] - Scrolling behavior of the tabs container.
- * @cssproperty [--tab-group-scroll-button-width=2.125em] - Width of the scroll buttons.
- * @cssproperty [--tab-group-scroll-button-height=2.125em] - Height of the scroll buttons.
- * @cssproperty [--tab-group-scroll-button-inline-offset=0rem] - Inline offset of the start and end scroll buttons.
  *
  * @event {CustomEvent} tab-change - Dispatched when the selected tab changes, except during initial rendering.
  */
-class TabGroup extends HTMLElement {
-  /** @type {ResizeObserver | null} */
-  #resizeObserver = null;
-
-  /** @type {number | null} */
-  #rafId = null;
-
+export class TabGroup extends HTMLElement {
   /** @type {boolean} */
   #hasTabSlotChangedOnce = false;
 
@@ -248,7 +139,7 @@ class TabGroup extends HTMLElement {
   }
 
   static get observedAttributes() {
-    return ['placement', 'no-scroll-controls', 'scroll-start-label', 'scroll-end-label'];
+    return ['placement'];
   }
 
   /**
@@ -260,15 +151,7 @@ class TabGroup extends HTMLElement {
    */
   attributeChangedCallback(name, oldValue, newValue) {
     if (name === 'placement' && oldValue !== newValue) {
-      this.#syncNav();
-    }
-
-    if (name === 'no-scroll-controls' && oldValue !== newValue) {
-      this.#syncNav();
-    }
-
-    if ((name === 'scroll-start-label' || name === 'scroll-end-label') && oldValue !== newValue) {
-      this.#syncScrollLabels();
+      this.#syncOrientation();
     }
   }
 
@@ -293,81 +176,6 @@ class TabGroup extends HTMLElement {
   set placement(value) {
     if (value != null) {
       this.setAttribute('placement', value);
-    }
-  }
-
-  /**
-   * Disables the scroll buttons that appear when tabs overflow.
-   *
-   * @type {boolean}
-   * @attribute no-scroll-controls
-   * @reflect
-   * @default false
-   */
-  get noScrollControls() {
-    return this.hasAttribute('no-scroll-controls');
-  }
-
-  set noScrollControls(value) {
-    this.toggleAttribute('no-scroll-controls', !!value);
-  }
-
-  /**
-   * The distance, in pixels, to scroll when a scroll button is clicked.
-   * Negative values are converted to positive values, and zero or invalid
-   * values fall back to the default.
-   *
-   * @type {number}
-   * @attribute scroll-distance
-   * @reflect
-   * @default 200
-   */
-  get scrollDistance() {
-    const value = Number(this.getAttribute('scroll-distance'));
-    return Math.abs(value) || 200;
-  }
-
-  set scrollDistance(value) {
-    this.setAttribute('scroll-distance', Math.abs(value).toString() || '200');
-  }
-
-  /**
-   * The accessible label of the start scroll button.
-   *
-   * @type {string}
-   * @attribute scroll-start-label
-   * @reflect
-   * @default 'Scroll tabs towards start'
-   */
-  get scrollStartLabel() {
-    return this.getAttribute('scroll-start-label') || 'Scroll tabs towards start';
-  }
-
-  set scrollStartLabel(value) {
-    if (value == null) {
-      this.removeAttribute('scroll-start-label');
-    } else {
-      this.setAttribute('scroll-start-label', value);
-    }
-  }
-
-  /**
-   * The accessible label of the end scroll button.
-   *
-   * @type {string}
-   * @attribute scroll-end-label
-   * @reflect
-   * @default 'Scroll tabs towards end'
-   */
-  get scrollEndLabel() {
-    return this.getAttribute('scroll-end-label') || 'Scroll tabs towards end';
-  }
-
-  set scrollEndLabel(value) {
-    if (value == null) {
-      this.removeAttribute('scroll-end-label');
-    } else {
-      this.setAttribute('scroll-end-label', value);
     }
   }
 
@@ -410,10 +218,6 @@ class TabGroup extends HTMLElement {
    */
   connectedCallback() {
     this.#upgradeProperty('placement');
-    this.#upgradeProperty('noScrollControls');
-    this.#upgradeProperty('scrollDistance');
-    this.#upgradeProperty('scrollStartLabel');
-    this.#upgradeProperty('scrollEndLabel');
     this.#upgradeProperty('activation');
     this.#upgradeProperty('noTabCycling');
 
@@ -421,32 +225,15 @@ class TabGroup extends HTMLElement {
     const panelSlot = this.shadowRoot?.querySelector('slot[name=panel]') ?? null;
     /** @type {HTMLDivElement | null} */
     const tabsContainer = this.shadowRoot?.querySelector('.tab-group__tabs') ?? null;
-    const navContainer = this.shadowRoot?.querySelector('.tab-group__nav') ?? null;
-    const scrollButtons = Array.from(this.shadowRoot?.querySelectorAll('.tab-group__scroll-button') || []);
 
     tabSlot?.addEventListener('slotchange', this.#handleSlotChange);
     panelSlot?.addEventListener('slotchange', this.#handleSlotChange);
     tabsContainer?.addEventListener('click', this.#handleTabClick);
     tabsContainer?.addEventListener('keydown', this.#handleKeyDown);
-    scrollButtons.forEach(el => el.addEventListener('click', this.#handleScrollButtonClick));
     this.addEventListener('tab-close', this.#handleTabClose);
 
-    if ('ResizeObserver' in window) {
-      this.#resizeObserver = new ResizeObserver(entries => {
-        this.#rafId = window.requestAnimationFrame(() => {
-          const entry = entries?.[0];
-          const targetElement = entry?.target;
-          const isElementScrollable = targetElement?.scrollWidth > targetElement?.clientWidth;
-          scrollButtons.forEach(el => el.toggleAttribute('hidden', !isElementScrollable));
-          navContainer?.part.toggle('nav--has-scroll-controls', isElementScrollable);
-          navContainer?.classList.toggle('tab-group__nav--has-scroll-controls', isElementScrollable);
-        });
-      });
-    }
-
     this.#hideEmptyTabGroup();
-    this.#syncNav();
-    this.#syncScrollLabels();
+    this.#syncOrientation();
   }
 
   /**
@@ -457,47 +244,12 @@ class TabGroup extends HTMLElement {
     const panelSlot = this.shadowRoot?.querySelector('slot[name=panel]') ?? null;
     /** @type {HTMLDivElement | null} */
     const tabsContainer = this.shadowRoot?.querySelector('.tab-group__tabs') ?? null;
-    const scrollButtons = Array.from(this.shadowRoot?.querySelectorAll('.tab-group__scroll-button') || []);
 
     tabSlot?.removeEventListener('slotchange', this.#handleSlotChange);
     panelSlot?.removeEventListener('slotchange', this.#handleSlotChange);
     tabsContainer?.removeEventListener('click', this.#handleTabClick);
     tabsContainer?.removeEventListener('keydown', this.#handleKeyDown);
-    scrollButtons.forEach(el => el.removeEventListener('click', this.#handleScrollButtonClick));
     this.removeEventListener('tab-close', this.#handleTabClose);
-    this.#stopResizeObserver();
-  }
-
-  /**
-   * Starts observing the tabs container for resize events.
-   */
-  #startResizeObserver() {
-    if (!this.#resizeObserver) {
-      return;
-    }
-
-    const scrollElement = this.shadowRoot?.querySelector('.tab-group__tabs') ?? null;
-
-    if (scrollElement) {
-      this.#resizeObserver.unobserve(scrollElement);
-      this.#resizeObserver.observe(scrollElement);
-    }
-  }
-
-  /**
-   * Stops observing the tabs container for resize events.
-   */
-  #stopResizeObserver() {
-    if (!this.#resizeObserver) {
-      return;
-    }
-
-    this.#resizeObserver.disconnect();
-
-    if (this.#rafId !== null) {
-      window.cancelAnimationFrame(this.#rafId);
-      this.#rafId = null;
-    }
   }
 
   /**
@@ -507,11 +259,11 @@ class TabGroup extends HTMLElement {
    */
   #getDirectionality() {
     return /** @type {'ltr' | 'rtl'} */ (
-      window.CSS.supports('selector(:dir(ltr))')
+      CSS.supports('selector(:dir(ltr))')
         ? this.matches(':dir(ltr)')
           ? 'ltr'
           : 'rtl'
-        : window.getComputedStyle(this).direction || 'ltr'
+        : getComputedStyle(this).direction || 'ltr'
     );
   }
 
@@ -680,47 +432,13 @@ class TabGroup extends HTMLElement {
   }
 
   /**
-   * Syncs the tab group navigation with the current state of the tab group.
-   *
-   * This is called every time the user:
-   * - adds or removes a tab or panel
-   * - changes the placement of the tabs
-   * - enables or disables the scroll controls
-   *
-   * If the tabs container is scrollable and the scroll controls are enabled,
-   * the scroll buttons are displayed and the resize observer is started,
-   * otherwise they are hidden and the resize observer is stopped.
+   * Syncs the tablist orientation based on the placement.
    */
-  #syncNav() {
-    const navContainer = this.shadowRoot?.querySelector('.tab-group__nav') ?? null;
+  #syncOrientation() {
     const tabsContainer = this.shadowRoot?.querySelector('.tab-group__tabs') ?? null;
-    /** @type {HTMLButtonElement[]} */
-    const scrollButtons = Array.from(this.shadowRoot?.querySelectorAll('.tab-group__scroll-button') || []);
-
     const isVertical = this.placement === 'start' || this.placement === 'end';
 
     tabsContainer?.setAttribute('aria-orientation', isVertical ? 'vertical' : 'horizontal');
-
-    if (this.noScrollControls || isVertical) {
-      this.#stopResizeObserver();
-      scrollButtons.forEach(el => (el.hidden = true));
-      navContainer?.part.remove('nav--has-scroll-controls');
-      navContainer?.classList.remove('tab-group__nav--has-scroll-controls');
-    } else {
-      this.#startResizeObserver();
-      scrollButtons.forEach(el => (el.hidden = false));
-    }
-  }
-
-  /**
-   * Syncs the accessible labels of the scroll buttons.
-   */
-  #syncScrollLabels() {
-    const startButton = this.shadowRoot?.querySelector('.tab-group__scroll-button--start') ?? null;
-    const endButton = this.shadowRoot?.querySelector('.tab-group__scroll-button--end') ?? null;
-
-    startButton?.setAttribute('aria-label', this.scrollStartLabel);
-    endButton?.setAttribute('aria-label', this.scrollEndLabel);
   }
 
   /**
@@ -775,7 +493,6 @@ class TabGroup extends HTMLElement {
    */
   #handleSlotChange = evt => {
     this.#linkPanels();
-    this.#syncNav();
     this.#setSelectedTabOnSlotChange();
 
     const slot = /** @type {HTMLSlotElement} */ (evt.currentTarget);
@@ -880,29 +597,6 @@ class TabGroup extends HTMLElement {
   };
 
   /**
-   * Handles the scroll button click event.
-   *
-   * @param {Event} evt - The click event.
-   */
-  #handleScrollButtonClick = evt => {
-    const scrollButton = /** @type {HTMLButtonElement} */ (evt.currentTarget);
-    const tabsContainer = this.shadowRoot?.querySelector('.tab-group__tabs') ?? null;
-
-    if (!scrollButton || !tabsContainer) {
-      return;
-    }
-
-    const isStartButton = scrollButton.classList.contains('tab-group__scroll-button--start');
-    const isLTR = this.#getDirectionality() === 'ltr';
-    const sign = isStartButton ? (isLTR ? -1 : 1) : isLTR ? 1 : -1;
-    const offsetLeft = tabsContainer.scrollLeft;
-
-    tabsContainer.scrollTo({
-      left: offsetLeft + sign * this.scrollDistance
-    });
-  };
-
-  /**
    * Handles the tab close button click event.
    *
    * @param {Event} evt - The click event.
@@ -951,7 +645,7 @@ class TabGroup extends HTMLElement {
    *
    * @see https://web.dev/articles/custom-elements-best-practices#make_properties_lazy
    *
-   * @param {'placement' | 'noScrollControls' | 'scrollDistance' | 'scrollStartLabel' | 'scrollEndLabel' | 'activation' | 'noTabCycling'} prop - The property to upgrade.
+   * @param {'placement' | 'activation' | 'noTabCycling'} prop - The property to upgrade.
    */
   #upgradeProperty(prop) {
     const instance = /** @type {HTMLElement & Record<string, unknown>} */ (this);
@@ -994,7 +688,7 @@ class TabGroup extends HTMLElement {
     this.#setSelectedTab(tab);
 
     // Queue a microtask to ensure that the tab is focused on the next tick.
-    window.requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
       tab.scrollIntoView({ inline: 'nearest', block: 'nearest' });
       tab.focus();
     });
@@ -1033,5 +727,3 @@ class TabGroup extends HTMLElement {
     define('tab-group', this);
   }
 }
-
-export { TabGroup };

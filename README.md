@@ -110,7 +110,7 @@ The component automatically:
 
 The components provide minimal default styling, which you can customize using CSS Parts and CSS Custom Properties.
 
-Each component exposes its own CSS Parts, while the `<tab-group>` defines the CSS Custom Properties used for selected tabs, scrolling, and navigation controls.
+Each component exposes its own CSS Parts, while the `<tab-group>` defines the CSS Custom Properties used for styling selected tabs.
 
 See the [API](#api) below for the available styling options, or visit the [demo][demo] for a working example.
 
@@ -118,17 +118,13 @@ See the [API](#api) below for the available styling options, or visit the [demo]
 
 ### `<tab-group>`
 
-The container element responsible for tab selection, navigation, scrolling, and managing the relationship between tabs and their panels.
+The container element responsible for tab selection, keyboard navigation, and managing the relationship between tabs and their panels.
 
 #### Properties and attributes
 
 | Property | Attribute | Type | Default | Reflects | Description |
 | --- | --- | --- | --- | --- | --- |
 | `placement` | `placement` | `'top' \| 'bottom' \| 'start' \| 'end'` | `'top'` | Yes | Controls the placement of the tabs relative to their panels. Placement is handled through CSS, so custom styling should account for the supported placements. |
-| `noScrollControls` | `no-scroll-controls` | boolean | `false` | Yes | Disables the scroll buttons that appear when tabs overflow. |
-| `scrollDistance` | `scroll-distance` | number | `200` | Yes | The distance, in pixels, to scroll when a scroll button is clicked. Negative values are converted to positive values, and zero or invalid values fall back to the default. |
-| `scrollStartLabel` | `scroll-start-label` | string | `'Scroll tabs towards start'` | Yes | The accessible label of the start scroll button. |
-| `scrollEndLabel` | `scroll-end-label` | string | `'Scroll tabs towards end'` | Yes | The accessible label of the end scroll button. |
 | `activation` | `activation` | `'auto' \| 'manual'` | `'auto'` | Yes | Controls how tabs are selected during keyboard navigation. In automatic mode, moving focus selects the tab. In manual mode, tabs receive focus without being selected until `Enter` or `Space` is pressed. |
 | `noTabCycling` | `no-tab-cycling` | boolean | `false` | Yes | Prevents keyboard navigation from wrapping between the first and last tabs. |
 
@@ -189,42 +185,14 @@ group.addEventListener('tab-change', event => {
 | --- | --- |
 | `tab` | Contains the `<tab-trigger>` elements. The slot attribute is assigned automatically by each trigger. |
 | `panel` | Contains the `<tab-panel>` elements. The slot attribute is assigned automatically by each panel. |
-| `scroll-start-icon` | Custom icon for the start scroll button. |
-| `scroll-end-icon` | Custom icon for the end scroll button. |
-
-Custom scroll icons must be direct children of `<tab-group>`. Place them before the first tab/panel pair or after the last one to preserve the required adjacency between each `<tab-trigger>` and its associated `<tab-panel>`.
-
-```html
-<tab-group>
-  <span slot="scroll-start-icon" aria-hidden="true">←</span>
-  <span slot="scroll-end-icon" aria-hidden="true">→</span>
-
-  <tab-trigger>Tab 1</tab-trigger>
-  <tab-panel>Panel 1</tab-panel>
-
-  <tab-trigger>Tab 2</tab-trigger>
-  <tab-panel>Panel 2</tab-panel>
-</tab-group>
-```
 
 #### CSS Parts
 
 | Name | Description |
 | --- | --- |
 | `base` | The tab group's base wrapper. |
-| `nav` | The navigation container. |
-| `nav--has-scroll-controls` | The navigation container when scroll controls are enabled and tabs overflow. |
-| `scroll-button` | The scroll buttons. |
-| `scroll-button--start` | The button for scrolling towards the start. |
-| `scroll-button--end` | The button for scrolling towards the end. |
-| `scroll-button-icon` | The scroll button icons. |
-| `scroll-button-icon--start` | The icon for the start scroll button. |
-| `scroll-button-icon--end` | The icon for the end scroll button. |
 | `tabs` | The container holding the tab triggers. |
 | `panels` | The container holding the tab panels. |
-
-> [!NOTE]
-> The `scroll-button-icon`, `scroll-button-icon--start`, and `scroll-button-icon--end` CSS Parts apply only to the default SVG icons. Custom icons provided through the corresponding slots replace these SVGs and must be styled directly, rather than through `::part()`.
 
 #### CSS Custom Properties
 
@@ -232,10 +200,6 @@ Custom scroll icons must be direct children of `<tab-group>`. Place them before 
 | --- | --- | --- |
 | `--tab-group-selected-tab-color` | Text color of the selected tab. | `#005fcc` |
 | `--tab-group-selected-tab-background-color` | Background color of the selected tab. | `transparent` |
-| `--tab-group-tabs-scroll-behavior` | Scrolling behavior of the tabs container. Defaults to `auto` when reduced motion is preferred, unless overridden. | `smooth` |
-| `--tab-group-scroll-button-width` | Width of the scroll buttons. | `2.125em` |
-| `--tab-group-scroll-button-height` | Height of the scroll buttons. | `2.125em` |
-| `--tab-group-scroll-button-inline-offset` | Inline offset of the start and end scroll buttons. | `0rem` |
 
 ### `<tab-trigger>`
 

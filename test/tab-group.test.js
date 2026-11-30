@@ -1,4 +1,4 @@
-import { waitUntil, expect, fixture, fixtureCleanup, html, oneEvent, triggerFocusFor } from '@open-wc/testing';
+import { expect, fixture, fixtureCleanup, html, oneEvent, triggerFocusFor } from '@open-wc/testing';
 import { sendKeys } from '@web/test-runner-commands';
 import sinon from 'sinon';
 import { TabGroup } from '../src/tab-group.js';
@@ -6,26 +6,8 @@ import { TabGroup } from '../src/tab-group.js';
 TabGroup.define();
 
 describe('tab-group', () => {
-  beforeEach(() => {
-    sinon.spy(console, 'error');
-
-    // Disable ResizeObserver loop limit exceeded error.
-    // https://stackoverflow.com/questions/49384120/resizeobserver-loop-limit-exceeded/64197640#64197640
-    const errorHandler = window.onerror;
-    window.onerror = (event, source, lineno, colno, error) => {
-      if (event.includes('ResizeObserver') || event === 'Script error.') {
-        return true;
-      } else if (errorHandler) {
-        return errorHandler(event, source, lineno, colno, error);
-      } else {
-        return true;
-      }
-    };
-  });
-
   afterEach(() => {
     fixtureCleanup();
-    console.error.restore();
     sinon.restore();
   });
 
@@ -163,20 +145,6 @@ describe('tab-group', () => {
 
       expect(tab.ariaControlsElements).to.be.empty;
     });
-
-    it('scroll buttons should have appropriate aria-label', async () => {
-      const el = await fixture(html`
-        <tab-group>
-          <tab-trigger>Tab 1</tab-trigger>
-        </tab-group>
-      `);
-
-      const startButton = el.shadowRoot?.querySelector('[part~="scroll-button--start"]');
-      const endButton = el.shadowRoot?.querySelector('[part~="scroll-button--end"]');
-
-      expect(startButton.getAttribute('aria-label')).to.equal('Scroll tabs towards start');
-      expect(endButton.getAttribute('aria-label')).to.equal('Scroll tabs towards end');
-    });
   });
 
   describe('attributes - properties', () => {
@@ -193,52 +161,6 @@ describe('tab-group', () => {
       el.placement = 'top';
 
       expect(el.getAttribute('placement')).to.equal('top');
-    });
-
-    // no-scroll-controls
-    it('reflects attribute "no-scroll-controls" to property "noScrollControls"', async () => {
-      const el = await fixture(html`<tab-group no-scroll-controls></tab-group>`);
-
-      expect(el.noScrollControls).to.be.true;
-    });
-
-    it('reflects property "noScrollControls" to attribute "no-scroll-controls"', async () => {
-      const el = await fixture(html`<tab-group></tab-group>`);
-
-      el.noScrollControls = true;
-
-      expect(el).to.have.attribute('no-scroll-controls');
-    });
-
-    it('should remove attribute "no-scroll-controls" if property "noScrollControls" is false', async () => {
-      const el = await fixture(html`<tab-group no-scroll-controls></tab-group>`);
-
-      el.noScrollControls = false;
-
-      expect(el).to.not.have.attribute('no-scroll-controls');
-    });
-
-    // scroll-distance
-    it('reflects attribute "scroll-distance" to property "scrollDistance"', async () => {
-      const el = await fixture(html`<tab-group scroll-distance="100"></tab-group>`);
-
-      expect(el.scrollDistance).to.equal(100);
-    });
-
-    it('reflects property "scrollDistance" to attribute "scroll-distance"', async () => {
-      const el = await fixture(html`<tab-group></tab-group>`);
-
-      el.scrollDistance = 100;
-
-      expect(el.getAttribute('scroll-distance')).to.equal('100');
-    });
-
-    it('if "scrollDistance" property is falsy, it should be set to 200', async () => {
-      const el = await fixture(html`<tab-group></tab-group>`);
-
-      el.scrollDistance = null;
-
-      expect(el.scrollDistance).to.equal(200);
     });
 
     // activation
@@ -262,52 +184,6 @@ describe('tab-group', () => {
       el.activation = null;
 
       expect(el.activation).to.equal('auto');
-    });
-
-    // scroll-start-label
-    it('reflects attribute "scroll-start-label" to property "scrollStartLabel"', async () => {
-      const el = await fixture(html`<tab-group scroll-start-label="Scroll to left"></tab-group>`);
-
-      expect(el.scrollStartLabel).to.equal('Scroll to left');
-    });
-
-    it('reflects property "scrollStartLabel" to attribute "scroll-start-label"', async () => {
-      const el = await fixture(html`<tab-group></tab-group>`);
-
-      el.scrollStartLabel = 'Scroll to left';
-
-      expect(el.getAttribute('scroll-start-label')).to.equal('Scroll to left');
-    });
-
-    it('if "scrollStartLabel" property is falsy, it should be set to "Scroll towards start"', async () => {
-      const el = await fixture(html`<tab-group></tab-group>`);
-
-      el.scrollStartLabel = null;
-
-      expect(el.scrollStartLabel).to.equal('Scroll tabs towards start');
-    });
-
-    // scroll-end-label
-    it('reflects attribute "scroll-end-label" to property "scrollEndLabel"', async () => {
-      const el = await fixture(html`<tab-group scroll-end-label="Scroll to right"></tab-group>`);
-
-      expect(el.scrollEndLabel).to.equal('Scroll to right');
-    });
-
-    it('reflects property "scrollEndLabel" to attribute "scroll-end-label"', async () => {
-      const el = await fixture(html`<tab-group></tab-group>`);
-
-      el.scrollEndLabel = 'Scroll to right';
-
-      expect(el.getAttribute('scroll-end-label')).to.equal('Scroll to right');
-    });
-
-    it('if "scrollEndLabel" property is falsy, it should be set to "Scroll towards end"', async () => {
-      const el = await fixture(html`<tab-group></tab-group>`);
-
-      el.scrollEndLabel = null;
-
-      expect(el.scrollEndLabel).to.equal('Scroll tabs towards end');
     });
   });
 
@@ -339,20 +215,6 @@ describe('tab-group', () => {
       expect(el.querySelector('tab-trigger')).to.have.attribute('slot', 'tab');
       expect(el.querySelector('tab-panel')).to.have.attribute('slot', 'panel');
     });
-
-    it('should have "scroll-start-icon" slot', async () => {
-      const el = await fixture(html`<tab-group></tab-group>`);
-      const slot = el.shadowRoot.querySelector('slot[name="scroll-start-icon"]');
-
-      expect(slot).to.exist;
-    });
-
-    it('should have "scroll-end-icon" slot', async () => {
-      const el = await fixture(html`<tab-group></tab-group>`);
-      const slot = el.shadowRoot.querySelector('slot[name="scroll-end-icon"]');
-
-      expect(slot).to.exist;
-    });
   });
 
   describe('CSS Parts', () => {
@@ -362,96 +224,6 @@ describe('tab-group', () => {
       const base = el.shadowRoot.querySelector('[part="base"]');
 
       expect(base).to.exist;
-    });
-
-    it('should have "nav" CSS part', async () => {
-      const el = await fixture(html`<tab-group></tab-group>`);
-
-      const nav = el.shadowRoot.querySelector('[part*="nav"]');
-
-      expect(nav).to.exist;
-    });
-
-    it('should have "nav--has-scroll-controls" CSS part if nav container is small enough and scroll controls are enabled', async () => {
-      const el = await fixture(html`
-        <!-- Small container to ensure nav is scrollable -->
-        <tab-group style="width: 50px;">
-          <tab-trigger>Tab 1</tab-trigger>
-          <tab-panel>Panel 1</tab-panel>
-          <tab-trigger>Tab 2</tab-trigger>
-          <tab-panel>Panel 2</tab-panel>
-        </tab-group>
-      `);
-
-      await waitUntil(() => el.shadowRoot.querySelector('[part*="nav--has-scroll-controls"]'));
-
-      const nav = el.shadowRoot.querySelector('[part*="nav--has-scroll-controls"]');
-
-      expect(nav).to.exist;
-    });
-
-    it('should not have "nav--has-scroll-controls" CSS part if nav container is small enough but scroll controls are not enabled', async () => {
-      const el = await fixture(html`
-        <!-- Small container to ensure nav is scrollable -->
-        <tab-group no-scroll-controls style="width: 50px;">
-          <tab-trigger>Tab 1</tab-trigger>
-          <tab-panel>Panel 1</tab-panel>
-          <tab-trigger>Tab 2</tab-trigger>
-          <tab-panel>Panel 2</tab-panel>
-        </tab-group>
-      `);
-
-      const nav = el.shadowRoot.querySelector('[part*="nav--has-scroll-controls"]');
-
-      expect(nav).to.not.exist;
-    });
-
-    it('should have "scroll-button" CSS part', async () => {
-      const el = await fixture(html`<tab-group></tab-group>`);
-
-      const scrollButton = el.shadowRoot.querySelector('[part*="scroll-button"]');
-
-      expect(scrollButton).to.exist;
-    });
-
-    it('should have "scroll-button--start" CSS part', async () => {
-      const el = await fixture(html`<tab-group></tab-group>`);
-
-      const scrollButtonStart = el.shadowRoot.querySelector('[part*="scroll-button--start"]');
-
-      expect(scrollButtonStart).to.exist;
-    });
-
-    it('should have "scroll-button--end" CSS part', async () => {
-      const el = await fixture(html`<tab-group></tab-group>`);
-
-      const scrollButtonEnd = el.shadowRoot.querySelector('[part*="scroll-button--end"]');
-
-      expect(scrollButtonEnd).to.exist;
-    });
-
-    it('should have "scroll-button-icon" CSS part', async () => {
-      const el = await fixture(html`<tab-group></tab-group>`);
-
-      const scrollButtonIcon = el.shadowRoot.querySelector('[part*="scroll-button-icon"]');
-
-      expect(scrollButtonIcon).to.exist;
-    });
-
-    it('should have "scroll-button-icon--start" CSS part', async () => {
-      const el = await fixture(html`<tab-group></tab-group>`);
-
-      const scrollButtonIcon = el.shadowRoot.querySelector('[part*="scroll-button-icon--start"]');
-
-      expect(scrollButtonIcon).to.exist;
-    });
-
-    it('should have "scroll-button-icon--end" CSS part', async () => {
-      const el = await fixture(html`<tab-group></tab-group>`);
-
-      const scrollButtonIcon = el.shadowRoot.querySelector('[part*="scroll-button-icon--end"]');
-
-      expect(scrollButtonIcon).to.exist;
     });
 
     it('should have "tabs" CSS part', async () => {
@@ -1573,62 +1345,6 @@ describe('tab-group', () => {
 
       expect(el.querySelectorAll('tab-trigger')).to.have.length(1);
       expect(el.querySelectorAll('tab-panel')).to.have.length(1);
-    });
-  });
-
-  describe('scroll functionality', () => {
-    it('should display scroll buttons if tabs overflow', async () => {
-      const el = await fixture(html`
-        <tab-group style="width: 100px;">
-          <tab-trigger selected>Tab 1</tab-trigger>
-          <tab-panel>Panel 1</tab-panel>
-          <tab-trigger closable>Tab 2</tab-trigger>
-          <tab-panel>Panel 2</tab-panel>
-          <tab-trigger>Tab 3</tab-trigger>
-          <tab-panel>Panel 3</tab-panel>
-        </tab-group>
-      `);
-
-      const scrollButtons = el.shadowRoot.querySelectorAll('.tab-group__scroll-button');
-      scrollButtons.forEach(button => {
-        expect(button.hidden).to.be.false;
-      });
-    });
-
-    it('should not display scroll buttons if tabs overflow when "no-scroll-controls" is set', async () => {
-      const el = await fixture(html`
-        <tab-group no-scroll-controls style="width: 100px;">
-          <tab-trigger selected>Tab 1</tab-trigger>
-          <tab-panel>Panel 1</tab-panel>
-          <tab-trigger closable>Tab 2</tab-trigger>
-          <tab-panel>Panel 2</tab-panel>
-          <tab-trigger>Tab 3</tab-trigger>
-          <tab-panel>Panel 3</tab-panel>
-        </tab-group>
-      `);
-
-      const scrollButtons = el.shadowRoot.querySelectorAll('.tab-group__scroll-button');
-      scrollButtons.forEach(button => expect(button.hidden).to.be.true);
-    });
-
-    it('should scroll tabs on scroll button click', async () => {
-      const el = await fixture(html`
-        <tab-group style="width: 100px; --tab-group-tabs-scroll-behavior: auto;">
-          <tab-trigger selected>Tab 1</tab-trigger>
-          <tab-panel>Panel 1</tab-panel>
-          <tab-trigger closable>Tab 2</tab-trigger>
-          <tab-panel>Panel 2</tab-panel>
-          <tab-trigger>Tab 3</tab-trigger>
-          <tab-panel>Panel 3</tab-panel>
-        </tab-group>
-      `);
-
-      const scrollEndButton = el.shadowRoot.querySelector('.tab-group__scroll-button--end');
-      const tabsContainer = el.shadowRoot.querySelector('.tab-group__tabs');
-
-      scrollEndButton.click();
-
-      expect(tabsContainer.scrollLeft).to.be.greaterThan(0);
     });
   });
 

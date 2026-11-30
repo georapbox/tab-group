@@ -42,7 +42,7 @@ template.innerHTML = /* html */ `
  *
  * @csspart base - The tab panel's base wrapper.
  */
-class TabPanel extends HTMLElement {
+export class TabPanel extends HTMLElement {
   /** @type {boolean} */
   #hasConnected = false;
 
@@ -70,5 +70,3 @@ class TabPanel extends HTMLElement {
     }
   }
 }
-
-export { TabPanel };

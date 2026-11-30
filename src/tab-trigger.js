@@ -89,7 +89,7 @@ closeControlTemplate.innerHTML = /* html */ `
  *
  * @event {CustomEvent} tab-close - Dispatched when the close control is clicked or the Delete key is pressed on a closable tab.
  */
-class TabTrigger extends HTMLElement {
+export class TabTrigger extends HTMLElement {
   /** @type {boolean} */
   #hasAutoAriaDescription = false;
 
@@ -314,5 +314,3 @@ class TabTrigger extends HTMLElement {
     }
   }
 }
-
-export { TabTrigger };
