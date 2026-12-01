@@ -1,18 +1,3 @@
-:root {
-  --body-max-width: 56.25rem;
-  --orange: #856609;
-  --green: #0a7a46;
-  --red: #cd1a2c;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --orange: #e1ad10;
-    --green: #0fd97b;
-    --red: #fb7582;
-  }
-}
-
 *,
 *::before,
 *::after {
@@ -25,16 +10,7 @@
   border-radius: var(--border-radius);
   background-color: #f8d7da;
   text-align: center;
-  color: #000000;
-}
-
-body.no-js details:not(.source-code),
-body.no-js .nav-instructions {
-  display: none;
-}
-
-body.no-js tab-group:not(:defined) {
-  display: block;
+  color: #000;
 }
 
 body:not(.no-js) tab-group:not(:defined) {
@@ -51,37 +27,68 @@ body.no-js tab-panel {
 }
 
 .component-description p {
-  margin: 0 0 0.5rem 0;
+  margin: 0 0 0.5rem;
 }
 
 .component-description p:last-child {
   margin-bottom: 0;
 }
 
-@media screen and (max-width: 768px) {
-  form {
-    flex-direction: column;
-  }
+.table-of-contents {
+  columns: 16rem 2;
 }
 
-.form-row {
-  display: flex;
-  flex-wrap: wrap;
-  flex: 1;
-  gap: 0.5rem;
+.table-of-contents>li {
+  line-height: 1.7;
+}
+
+.back-top {
+  margin-bottom: 2rem;
+  text-align: end;
+  font-size: 0.875rem;
+}
+
+.card {
+  background-color: var(--background-card);
+  padding: 1rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
   margin-bottom: 0.5rem;
 }
 
-.form-col {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
+.card > details {
+  margin-bottom: 0;
 }
 
-.form-col input[type="text"],
-.form-col input[type="number"],
-.form-col select {
-  margin-right: 0;
+.card details summary {
+  font-weight: 500;
+}
+
+.placement-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  color-scheme: light dark;
+}
+
+.placement-grid > div {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.placement-grid h4 {
+  margin: 0 0 0.75rem;
+  padding-bottom: 0.625rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 43.75rem) {
+  .placement-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 browser-window {
@@ -92,32 +99,10 @@ browser-window {
 
 browser-window::part(base) {
   min-height: calc(var(--min-browser-window-height) - 2px);
-  border-color: var(--border);
 }
 
 browser-window::part(main) {
   padding: 0.5rem 1rem;
-}
-
-#events {
-  max-height: 200px;
-  overscroll-behavior: contain;
-}
-
-.events-details:has(#events:empty) #clearEventsBtn {
-  display: none;
-}
-
-.events-details > p {
-  margin: 0;
-}
-
-.events-details > pre {
-  margin-top: 0.5rem;
-}
-
-.events-details #clearEventsBtn {
-  margin: 0;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -126,22 +111,13 @@ browser-window::part(main) {
   }
 }
 
-/* Component custom style */
+/* Example: custom styling */
 tab-group.custom-style {
-  --tab-group-selected-tab-color: var(--background-body);
-  --tab-group-selected-tab-background-color: #005fcc;
-  --tab-group-border-color: var(--border);
-  --tab-group-bg-color: #ffffff;
-  --tab-group-scroll-button-inline-offset: 0.25rem;
-
-  border: 1px solid var(--tab-group-border-color);
+  color-scheme: light dark;
+  border: 1px solid light-dark(#dbdbdb, #494c50);
   border-radius: 0.25rem;
-  background-color: var(--tab-group-bg-color);
+  background-color: light-dark(#ffffff, #202125);
   overflow: hidden;
-}
-
-tab-group.custom-style::part(scroll-button) {
-  border-radius: 0.25rem;
 }
 
 tab-group.custom-style::part(tabs) {
@@ -150,49 +126,30 @@ tab-group.custom-style::part(tabs) {
 
 tab-group.custom-style::part(panels) {
   padding: 1rem;
-  border-width: 1px 0 0 0;
-  border-style: solid;
-  border-color: var(--tab-group-border-color);
+  border-top: 1px solid light-dark(#dbdbdb, #494c50);
 }
 
-tab-group[placement="bottom"].custom-style::part(panels) {
-  border-width: 0 0 1px 0;
+tab-group.custom-style tab-trigger:focus-visible {
+  outline-color: light-dark(#d7d7d7, #ffffff);
 }
 
-tab-group[placement="start"].custom-style::part(panels) {
-  border-width: 0 0 0 1px;
-}
-
-tab-group[placement="end"].custom-style::part(panels) {
-  border-width: 0 1px 0 0;
-}
-
-tab-group.custom-style tab-trigger::part(base) {
+tab-group.custom-style tab-trigger[selected] {
+  color: light-dark(#ffffff, #202125);
+  background-color: light-dark(#005fcc, #99c8ff);
   border-radius: 0.25rem;
 }
 
-tab-group[placement="top"].custom-style tab-trigger,
-tab-group[placement="bottom"].custom-style tab-trigger {
-  margin: 0 0.25rem;
+tab-group.custom-style tab-trigger[selected]::part(label) {
+  text-decoration: none;
 }
 
-tab-group[placement="start"].custom-style tab-trigger,
-tab-group[placement="end"].custom-style tab-trigger {
-  margin: 0.25rem 0;
+/* Example: custom navigation */
+.tab-navigation {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
 }
 
-tab-group.custom-style tab-trigger[selected]::part(close-tab) {
-  color: var(--tab-group-selected-tab-color);
-}
-
-@media (prefers-color-scheme: dark) {
-  tab-group {
-    --tab-group-selected-tab-color: #99c8ff;
-  }
-
-  tab-group.custom-style {
-    --tab-group-selected-tab-background-color: #99c8ff;
-    --tab-group-bg-color: #202125;
-    --tab-group-border-color: #494c50;
-  }
+.tab-navigation button {
+  margin: 0;
 }
