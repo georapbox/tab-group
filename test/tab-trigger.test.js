@@ -181,16 +181,16 @@ describe('tab-trigger', () => {
       expect(base).to.exist;
     });
 
-    it('should have "close-tab" part', async () => {
+    it('should have "close" part', async () => {
       const el = await fixture(html`<tab-trigger closable></tab-trigger>`);
-      const closeButton = el.shadowRoot.querySelector('[part="close-tab"]');
+      const closeButton = el.shadowRoot.querySelector('[part="close"]');
 
       expect(closeButton).to.exist;
     });
 
-    it('should have "close-tab-icon" part', async () => {
+    it('should have "close-icon" part', async () => {
       const el = await fixture(html`<tab-trigger closable></tab-trigger>`);
-      const closeButtonIcon = el.shadowRoot.querySelector('[part="close-tab-icon"]');
+      const closeButtonIcon = el.shadowRoot.querySelector('[part="close-icon"]');
 
       expect(closeButtonIcon).to.exist;
     });

@@ -4,7 +4,11 @@ const styles = /* css */ `
   :host {
     box-sizing: border-box;
     display: inline-block;
-    contain: content;
+    scroll-margin: 2px;
+  }
+
+  :host(:focus-visible) {
+    outline: 2px solid currentColor;
   }
 
   :host([hidden]),
@@ -33,9 +37,9 @@ const styles = /* css */ `
     cursor: not-allowed;
   }
 
-  :host([selected]) .tab {
-    color: var(--tab-group-selected-tab-color);
-    background-color: var(--tab-group-selected-tab-background-color);
+  :host([selected]) .tab__label {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
   }
 
   .tab__close {
@@ -54,7 +58,9 @@ template.innerHTML = /* html */ `
   <style>${styles}</style>
 
   <div part="base" class="tab">
-    <slot></slot>
+    <span part="label" class="tab__label">
+      <slot></slot>
+    </span>
   </div>
 `;
 
@@ -63,9 +69,9 @@ const DEFAULT_CLOSE_DESCRIPTION = 'Press Delete to close this tab.';
 const closeControlTemplate = document.createElement('template');
 
 closeControlTemplate.innerHTML = /* html */ `
-  <span part="close-tab" class="tab__close">
+  <span part="close" class="tab__close">
     <slot name="close-icon">
-      <svg part="close-tab-icon" aria-hidden="true" width="0.875em" height="0.875em" viewBox="0 0 16 16" fill="currentColor">
+      <svg part="close-icon" aria-hidden="true" width="0.875em" height="0.875em" viewBox="0 0 16 16" fill="currentColor">
         <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8 2.146 2.854Z" />
       </svg>
     </slot>
@@ -84,8 +90,9 @@ closeControlTemplate.innerHTML = /* html */ `
  * @slot close-icon - Custom icon for the close control.
  *
  * @csspart base - The tab's base wrapper.
- * @csspart close-tab - The close control, when the tab is closable.
- * @csspart close-tab-icon - The icon inside the close control.
+ * @csspart label - The tab's label wrapper.
+ * @csspart close - The close control, when the tab is closable.
+ * @csspart close-icon - The icon inside the close control.
  *
  * @event {CustomEvent} tab-close - Dispatched when the close control is clicked or the Delete key is pressed on a closable tab.
  */

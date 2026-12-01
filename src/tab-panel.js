@@ -4,7 +4,6 @@ const styles = /* css */ `
   :host {
     box-sizing: border-box;
     display: block;
-    contain: content;
   }
 
   :host([hidden]),

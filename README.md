@@ -108,11 +108,11 @@ The component automatically:
 
 ## Styling
 
-The components provide minimal default styling, which you can customize using CSS Parts and CSS Custom Properties.
+The components are intentionally minimally styled, providing only the essential layout, spacing, and visual indicators needed for a functional and accessible tab interface. They do not impose specific colors, backgrounds, borders, or other decorative styles, allowing them to blend naturally into any application.
 
-Each component exposes its own CSS Parts, while the `<tab-group>` defines the CSS Custom Properties used for styling selected tabs.
+Each component exposes CSS Parts for customizing its appearance using standard CSS, without the need for additional CSS custom properties.
 
-See the [API](#api) below for the available styling options, or visit the [demo][demo] for a working example.
+See the [API](#api) below for the available CSS Parts, or visit the [demo][demo] for styling examples.
 
 ## API
 
@@ -133,8 +133,8 @@ The container element responsible for tab selection, keyboard navigation, and ma
 | Name | Type | Description | Arguments |
 | --- | --- | --- | --- |
 | `define` | Static | Registers the tab group, trigger, and panel custom elements in the specified registry, unless already defined. | `options?: { prefix?: string, registry?: CustomElementRegistry }` |
-| `selectTab` | Instance | Selects the given tab. Does nothing if the tab is disabled, already selected, or does not belong to the group. | `tab: HTMLElement` |
-| `selectTabByIndex` | Instance | Selects the tab at the specified zero-based index. Does nothing if the index does not identify a selectable tab. | `index: number` |
+| `selectTab` | Instance | Selects the given tab. Does nothing if the tab is disabled, already selected, or does not belong to the group. By default, focuses the selected tab; this can be disabled using the `focus` option. | `tab: HTMLElement, options?: { focus?: boolean }` |
+| `selectTabByIndex` | Instance | Selects the tab at the specified zero-based index. Does nothing if the index does not identify a selectable tab. By default, focuses the selected tab; this can be disabled using the `focus` option. | `index: number, options?: { focus?: boolean }` |
 
 To select a tab programmatically, use `selectTab()` or `selectTabByIndex()` instead of updating the `selected` attribute directly. These methods keep tab selection and panel visibility synchronized.
 
@@ -194,13 +194,6 @@ group.addEventListener('tab-change', event => {
 | `tabs` | The container holding the tab triggers. |
 | `panels` | The container holding the tab panels. |
 
-#### CSS Custom Properties
-
-| Name | Description | Default |
-| --- | --- | --- |
-| `--tab-group-selected-tab-color` | Text color of the selected tab. | `#005fcc` |
-| `--tab-group-selected-tab-background-color` | Background color of the selected tab. | `transparent` |
-
 ### `<tab-trigger>`
 
 Represents an individual tab used to select and display its associated `<tab-panel>`.
@@ -259,11 +252,12 @@ Each `<tab-trigger>` is automatically assigned to the `tab` slot of its parent `
 | Name | Description |
 | --- | --- |
 | `base` | The tab's base wrapper. |
-| `close-tab` | The close control, when the tab is closable. |
-| `close-tab-icon` | The icon inside the close control. |
+| `label` | The tab's label wrapper. |
+| `close` | The close control, when the tab is closable. |
+| `close-icon` | The icon inside the close control. |
 
 > [!NOTE]
-> The `close-tab-icon` CSS Part applies only to the default SVG icon. Custom icons provided through the `close-icon` slot replace the default SVG and must be styled directly, rather than through `::part()`.
+> The `close-icon` CSS Part applies only to the default SVG icon. Custom icons provided through the `close-icon` slot replace the default SVG and must be styled directly, rather than through `::part()`.
 
 ### `<tab-panel>`
 

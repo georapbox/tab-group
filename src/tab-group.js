@@ -5,12 +5,10 @@ import { TabPanel } from './tab-panel.js';
 
 const styles = /* css */ `
   :host {
-    --tab-group-selected-tab-color: #005fcc;
     --tab-group-selected-tab-background-color: transparent;
 
     box-sizing: border-box;
     display: block;
-    contain: content;
   }
 
   :host([hidden]),
@@ -37,17 +35,12 @@ const styles = /* css */ `
     padding: 0.25rem;
     overflow-x: auto;
     scroll-behavior: smooth;
-    scrollbar-width: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
     .tab-group__tabs {
       scroll-behavior: auto;
     }
-  }
-
-  .tab-group__tabs::-webkit-scrollbar {
-    display: none;
   }
 
   .tab-group__panels {
@@ -114,9 +107,6 @@ template.innerHTML = /* html */ `
  * @csspart base - The tab group's base wrapper.
  * @csspart tabs - The container holding the tab triggers.
  * @csspart panels - The container holding the tab panels.
- *
- * @cssproperty [--tab-group-selected-tab-color=#005fcc] - Text color of the selected tab.
- * @cssproperty [--tab-group-selected-tab-background-color=transparent] - Background color of the selected tab.
  *
  * @event {CustomEvent} tab-change - Dispatched when the selected tab changes, except during initial rendering.
  */
@@ -190,7 +180,8 @@ export class TabGroup extends HTMLElement {
    * @default 'auto'
    */
   get activation() {
-    return this.getAttribute('activation') === 'manual' ? 'manual' : 'auto';
+    const value = this.getAttribute('activation');
+    return value === 'manual' ? 'manual' : 'auto';
   }
 
   set activation(value) {
@@ -658,42 +649,48 @@ export class TabGroup extends HTMLElement {
   }
 
   /**
-   * Selects the tab at the specified zero-based index.
-   * Does nothing if the index does not identify a selectable tab.
-   *
-   * @param {number} index - The index of the tab to select.
-   */
-  selectTabByIndex(index) {
-    const tabs = this.#allTabs();
-    const tab = tabs[index];
-
-    if (tab) {
-      this.selectTab(tab);
-    }
-  }
-
-  /**
    * Selects the given tab.
    * Does nothing if the tab is disabled, already selected, or does not belong to the group.
    *
    * @param {TabTrigger} tab - The tab to select.
+   * @param {{focus?: boolean}} [options] - Selection options.
    */
-  selectTab(tab) {
+  selectTab(tab, options = {}) {
     if (!tab || tab.disabled || tab.selected || !this.#allTabs().includes(tab)) {
       return;
     }
+
+    const { focus = true } = options;
 
     const previousTab = this.#selectedTab;
 
     this.#setSelectedTab(tab);
 
-    // Queue a microtask to ensure that the tab is focused on the next tick.
+    if (focus) {
+      tab.focus({ preventScroll: true });
+    }
+
     requestAnimationFrame(() => {
       tab.scrollIntoView({ inline: 'nearest', block: 'nearest' });
-      tab.focus();
     });
 
     this.#dispatchTabChange(tab, previousTab);
+  }
+
+  /**
+   * Selects the tab at the specified zero-based index.
+   * Does nothing if the index does not identify a selectable tab.
+   *
+   * @param {number} index - The index of the tab to select.
+   * @param {{focus?: boolean}} [options] - Selection options.
+   */
+  selectTabByIndex(index, options) {
+    const tabs = this.#allTabs();
+    const tab = tabs[index];
+
+    if (tab) {
+      this.selectTab(tab, options);
+    }
   }
 
   /**
