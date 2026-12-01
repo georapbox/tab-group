@@ -477,6 +477,22 @@ export class TabGroup extends HTMLElement {
   }
 
   /**
+   * Optionally focuses a tab and scrolls it into view.
+   *
+   * @param {TabTrigger} tab - The tab to scroll into view.
+   * @param {{focus?: boolean}} [options] - Focus options.
+   */
+  #focusAndScrollTab(tab, { focus = true } = {}) {
+    if (focus) {
+      tab.focus({ preventScroll: true });
+    }
+
+    requestAnimationFrame(() => {
+      tab.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+    });
+  }
+
+  /**
    * Handles the slotchange event on the tab group.
    * This is called every time the user adds or removes a tab or panel.
    *
@@ -515,7 +531,7 @@ export class TabGroup extends HTMLElement {
         if (orientation === 'horizontal') {
           tab = directionality === 'ltr' ? this.#prevTab() : this.#nextTab();
           if (tab) {
-            this.activation === 'manual' ? tab.focus() : this.selectTab(tab);
+            this.activation === 'manual' ? this.#focusAndScrollTab(tab) : this.selectTab(tab);
           }
         }
         break;
@@ -523,7 +539,7 @@ export class TabGroup extends HTMLElement {
         if (orientation === 'horizontal') {
           tab = directionality === 'ltr' ? this.#nextTab() : this.#prevTab();
           if (tab) {
-            this.activation === 'manual' ? tab.focus() : this.selectTab(tab);
+            this.activation === 'manual' ? this.#focusAndScrollTab(tab) : this.selectTab(tab);
           }
         }
         break;
@@ -531,7 +547,7 @@ export class TabGroup extends HTMLElement {
         if (orientation === 'vertical') {
           tab = this.#prevTab();
           if (tab) {
-            this.activation === 'manual' ? tab.focus() : this.selectTab(tab);
+            this.activation === 'manual' ? this.#focusAndScrollTab(tab) : this.selectTab(tab);
           }
         }
         break;
@@ -539,20 +555,20 @@ export class TabGroup extends HTMLElement {
         if (orientation === 'vertical') {
           tab = this.#nextTab();
           if (tab) {
-            this.activation === 'manual' ? tab.focus() : this.selectTab(tab);
+            this.activation === 'manual' ? this.#focusAndScrollTab(tab) : this.selectTab(tab);
           }
         }
         break;
       case 'Home':
         tab = this.#firstTab();
         if (tab) {
-          this.activation === 'manual' ? tab.focus() : this.selectTab(tab);
+          this.activation === 'manual' ? this.#focusAndScrollTab(tab) : this.selectTab(tab);
         }
         break;
       case 'End':
         tab = this.#lastTab();
         if (tab) {
-          this.activation === 'manual' ? tab.focus() : this.selectTab(tab);
+          this.activation === 'manual' ? this.#focusAndScrollTab(tab) : this.selectTab(tab);
         }
         break;
       case 'Enter':
@@ -660,20 +676,10 @@ export class TabGroup extends HTMLElement {
       return;
     }
 
-    const { focus = true } = options;
-
     const previousTab = this.#selectedTab;
 
     this.#setSelectedTab(tab);
-
-    if (focus) {
-      tab.focus({ preventScroll: true });
-    }
-
-    requestAnimationFrame(() => {
-      tab.scrollIntoView({ inline: 'nearest', block: 'nearest' });
-    });
-
+    this.#focusAndScrollTab(tab, options);
     this.#dispatchTabChange(tab, previousTab);
   }
 
