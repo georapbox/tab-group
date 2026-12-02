@@ -513,9 +513,14 @@ export class TabGroup extends HTMLElement {
    * @param {KeyboardEvent} evt - The keydown event.
    */
   #handleKeyDown = evt => {
-    // Ignore any key presses that have a modifier.
-    // Don’t handle modifier shortcuts typically used by assistive technology.
-    if (!(evt.target instanceof TabTrigger) || evt.target.parentElement !== this || evt.altKey) {
+    if (
+      !(evt.target instanceof TabTrigger) ||
+      evt.target.parentElement !== this ||
+      evt.altKey ||
+      evt.ctrlKey ||
+      evt.metaKey ||
+      evt.shiftKey
+    ) {
       return;
     }
 
@@ -613,31 +618,31 @@ export class TabGroup extends HTMLElement {
       return;
     }
 
-    const tabs = this.#allTabs();
-    const index = tabs.indexOf(tab);
     const wasSelected = tab === this.#selectedTab;
     const wasFocused = tab.matches(':focus');
     const panel = this.#panelForTab(tab);
 
-    let nextTab = null;
+    const tabs = this.#allTabs();
+    const index = tabs.indexOf(tab);
 
-    if (wasSelected) {
-      const nextEnabledTab = tabs.slice(index + 1).find(tab => !tab.disabled);
-      const previousEnabledTab = tabs
-        .slice(0, index)
-        .reverse()
-        .find(tab => !tab.disabled);
-
-      nextTab = nextEnabledTab ?? previousEnabledTab ?? null;
-    }
+    const nextEnabledTab = tabs.slice(index + 1).find(tab => !tab.disabled);
+    const previousEnabledTab = tabs
+      .slice(0, index)
+      .reverse()
+      .find(tab => !tab.disabled);
+    const nextTab = nextEnabledTab ?? previousEnabledTab ?? null;
 
     tab.remove();
     panel?.remove();
 
-    if (wasSelected && nextTab) {
+    if (!nextTab) {
+      return;
+    }
+
+    if (wasSelected) {
       this.selectTab(nextTab);
-    } else if (wasFocused && this.#selectedTab?.parentElement === this) {
-      this.#focusAndScrollTab(this.#selectedTab);
+    } else if (wasFocused) {
+      this.#focusAndScrollTab(nextTab);
     }
   };
 
