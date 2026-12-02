@@ -29,7 +29,7 @@ const styles = /* css */ `
     width: 100%;
   }
 
-  .tab-group__tabs {
+  .tabs {
     display: flex;
     min-width: 0;
     padding: 0.25rem;
@@ -38,17 +38,17 @@ const styles = /* css */ `
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .tab-group__tabs {
+    .tabs {
       scroll-behavior: auto;
     }
   }
 
-  .tab-group__panels {
+  .panels {
     padding: 1rem 0;
   }
 
   /* placement="bottom" */
-  :host([placement="bottom"]) .tab-group__tabs {
+  :host([placement="bottom"]) .tabs {
     order: 1;
   }
 
@@ -58,20 +58,20 @@ const styles = /* css */ `
     flex-direction: row;
   }
 
-  :host([placement="start"]) .tab-group__tabs,
-  :host([placement="end"]) .tab-group__tabs {
+  :host([placement="start"]) .tabs,
+  :host([placement="end"]) .tabs {
     flex-direction: column;
     align-items: flex-start;
   }
 
-  :host([placement="start"]) .tab-group__panels,
-  :host([placement="end"]) .tab-group__panels {
+  :host([placement="start"]) .panels,
+  :host([placement="end"]) .panels {
     flex: 1;
     padding: 0 1rem;
   }
 
   /* placement="end" */
-  :host([placement="end"]) .tab-group__tabs {
+  :host([placement="end"]) .tabs {
     order: 1;
   }
 `;
@@ -82,11 +82,11 @@ template.innerHTML = /* html */ `
   <style>${styles}</style>
 
   <div part="base" class="tab-group">
-    <div part="tabs" class="tab-group__tabs" role="tablist" tabindex="-1">
+    <div part="tabs" class="tabs" role="tablist" tabindex="-1">
       <slot name="tab"></slot>
     </div>
 
-    <div part="panels" class="tab-group__panels">
+    <div part="panels" class="panels">
       <slot name="panel"></slot>
     </div>
   </div>
@@ -215,7 +215,7 @@ export class TabGroup extends HTMLElement {
     const tabSlot = this.shadowRoot?.querySelector('slot[name=tab]') ?? null;
     const panelSlot = this.shadowRoot?.querySelector('slot[name=panel]') ?? null;
     /** @type {HTMLDivElement | null} */
-    const tabsContainer = this.shadowRoot?.querySelector('.tab-group__tabs') ?? null;
+    const tabsContainer = this.shadowRoot?.querySelector('[part~="tabs"]') ?? null;
 
     tabSlot?.addEventListener('slotchange', this.#handleSlotChange);
     panelSlot?.addEventListener('slotchange', this.#handleSlotChange);
@@ -234,7 +234,7 @@ export class TabGroup extends HTMLElement {
     const tabSlot = this.shadowRoot?.querySelector('slot[name=tab]') ?? null;
     const panelSlot = this.shadowRoot?.querySelector('slot[name=panel]') ?? null;
     /** @type {HTMLDivElement | null} */
-    const tabsContainer = this.shadowRoot?.querySelector('.tab-group__tabs') ?? null;
+    const tabsContainer = this.shadowRoot?.querySelector('[part~="tabs"]') ?? null;
 
     tabSlot?.removeEventListener('slotchange', this.#handleSlotChange);
     panelSlot?.removeEventListener('slotchange', this.#handleSlotChange);
@@ -359,8 +359,7 @@ export class TabGroup extends HTMLElement {
    */
   #prevTab() {
     const tabs = this.#allTabs();
-    const currentIndex =
-      this.activation === 'manual' ? tabs.findIndex(tab => tab.matches(':focus')) : tabs.findIndex(tab => tab.selected);
+    const currentIndex = this.#currentTabIndex();
 
     // Start from the end if no tab is currently selected or focused.
     const startIndex = currentIndex === -1 ? tabs.length : currentIndex;
@@ -390,8 +389,7 @@ export class TabGroup extends HTMLElement {
    */
   #nextTab() {
     const tabs = this.#allTabs();
-    const currentIndex =
-      this.activation === 'manual' ? tabs.findIndex(tab => tab.matches(':focus')) : tabs.findIndex(tab => tab.selected);
+    const currentIndex = this.#currentTabIndex();
 
     for (let i = 1; i <= tabs.length; i++) {
       const index = currentIndex + i;
@@ -411,6 +409,19 @@ export class TabGroup extends HTMLElement {
   }
 
   /**
+   * Gets the index of the focused or selected tab based on the activation mode.
+   *
+   * @returns {number} - The tab index, or -1 if no matching tab exists.
+   */
+  #currentTabIndex() {
+    const tabs = this.#allTabs();
+
+    return this.activation === 'manual'
+      ? tabs.findIndex(tab => tab.matches(':focus'))
+      : tabs.findIndex(tab => tab.selected);
+  }
+
+  /**
    * Marks all tabs as unselected and hides all the panels.
    * This is called every time the user selects a new tab.
    */
@@ -426,30 +437,10 @@ export class TabGroup extends HTMLElement {
    * Syncs the tablist orientation based on the placement.
    */
   #syncOrientation() {
-    const tabsContainer = this.shadowRoot?.querySelector('.tab-group__tabs') ?? null;
+    const tabsContainer = this.shadowRoot?.querySelector('[part~="tabs"]') ?? null;
     const isVertical = this.placement === 'start' || this.placement === 'end';
 
     tabsContainer?.setAttribute('aria-orientation', isVertical ? 'vertical' : 'horizontal');
-  }
-
-  /**
-   * Sets the selected tab when the slot changes.
-   * This is called every time the user adds or removes a tab or panel.
-   * This is useful when the user closes the selected tab and we need to select a new one.
-   */
-  #setSelectedTabOnSlotChange() {
-    const tabs = this.#allTabs();
-
-    // Get the selected non-disabled tab, or the first non-disabled tab.
-    const tab = tabs.find(tab => tab.selected && !tab.disabled) || tabs.find(tab => !tab.disabled) || null;
-
-    const previousTab = this.#selectedTab;
-
-    this.#setSelectedTab(tab);
-
-    if (this.#hasTabSlotChangedOnce) {
-      this.#dispatchTabChange(tab, previousTab);
-    }
   }
 
   /**
@@ -500,7 +491,16 @@ export class TabGroup extends HTMLElement {
    */
   #handleSlotChange = evt => {
     this.#linkPanels();
-    this.#setSelectedTabOnSlotChange();
+
+    const tabs = this.#allTabs();
+    const tab = tabs.find(tab => tab.selected && !tab.disabled) ?? tabs.find(tab => !tab.disabled) ?? null;
+    const previousTab = this.#selectedTab;
+
+    this.#setSelectedTab(tab);
+
+    if (this.#hasTabSlotChangedOnce) {
+      this.#dispatchTabChange(tab, previousTab);
+    }
 
     const slot = /** @type {HTMLSlotElement} */ (evt.currentTarget);
 
@@ -624,8 +624,8 @@ export class TabGroup extends HTMLElement {
   /**
    * Dispatches an event when the selected tab changes.
    *
-   * @param {TabTrigger | null} currentTab
-   * @param {TabTrigger | null} previousTab
+   * @param {TabTrigger | null} currentTab - The newly selected tab, or null if no tab is selected.
+   * @param {TabTrigger | null} previousTab - The previously selected tab, or null if no tab was selected.
    */
   #dispatchTabChange(currentTab, previousTab) {
     if (currentTab === previousTab) {

@@ -135,15 +135,15 @@ describe('tab-trigger', () => {
       const el = await fixture(html`<tab-trigger disabled closable></tab-trigger>`);
 
       expect(el.closable).to.be.true;
-      expect(el.shadowRoot.querySelector('.tab__close')).to.not.exist;
+      expect(el.shadowRoot.querySelector('[part~="close"]')).to.not.exist;
 
       el.disabled = false;
 
-      expect(el.shadowRoot.querySelector('.tab__close')).to.exist;
+      expect(el.shadowRoot.querySelector('[part~="close"]')).to.exist;
 
       el.disabled = true;
 
-      expect(el.shadowRoot.querySelector('.tab__close')).to.not.exist;
+      expect(el.shadowRoot.querySelector('[part~="close"]')).to.not.exist;
     });
   });
 
@@ -200,7 +200,7 @@ describe('tab-trigger', () => {
     it('should fire "tab-close" event on close button click', async () => {
       const el = await fixture(html`<tab-trigger closable></tab-trigger>`);
       const listener = oneEvent(el, 'tab-close');
-      const closeButton = el.shadowRoot.querySelector('.tab__close');
+      const closeButton = el.shadowRoot.querySelector('[part~="close"]');
 
       closeButton.click();
 

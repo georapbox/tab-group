@@ -7,7 +7,8 @@ const styles = /* css */ `
   }
 
   :host([hidden]),
-  [hidden] {
+  [hidden],
+  ::slotted([hidden]) {
     display: none !important;
   }
 
@@ -22,10 +23,7 @@ const template = document.createElement('template');
 
 template.innerHTML = /* html */ `
   <style>${styles}</style>
-
-  <div part="base" class="tab-panel">
-    <slot></slot>
-  </div>
+  <div part="base"><slot></slot></div>
 `;
 
 /**

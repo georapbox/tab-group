@@ -164,7 +164,7 @@ This example uses the global registry and the default tag name.
 
 | Name | Type | Description | Event Detail |
 | --- | --- | --- | --- |
-| `tab-change` | `CustomEvent` | Dispatched when the selected tab changes, except during initial rendering. | `{currentTab: HTMLElement \| null, previousTab: HTMLElement \| null}` |
+| `tab-change` | CustomEvent | Dispatched when the selected tab changes, except during initial rendering. | `{currentTab: HTMLElement \| null, previousTab: HTMLElement \| null}` |
 
 The `tab-change` event is dispatched after the selection has been updated. It can also be triggered when a selected tab is removed and another tab becomes selected.
 
@@ -214,7 +214,7 @@ If no tab is initially selected, the group selects the first non-disabled tab. A
 
 | Name | Type | Description | Event Detail |
 | --- | --- | --- | --- |
-| `tab-close` | `CustomEvent` | Dispatched when the close control is clicked or the Delete key is pressed on a closable tab. | `{tab: HTMLElement}` |
+| `tab-close` | CustomEvent | Dispatched when the close control is clicked or the Delete key is pressed on a closable tab. | `{tab: HTMLElement}` |
 
 The `tab-close` event bubbles and is composed, so it can also be listened for on the parent `<tab-group>`.
 

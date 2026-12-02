@@ -12,7 +12,8 @@ const styles = /* css */ `
   }
 
   :host([hidden]),
-  [hidden] {
+  [hidden],
+  ::slotted([hidden]) {
     display: none !important;
   }
 
@@ -37,12 +38,12 @@ const styles = /* css */ `
     cursor: not-allowed;
   }
 
-  :host([selected]) .tab__label {
-    text-decoration: underline;
+  :host([selected]) .label {
+    text-decoration: underline 0.125em;
     text-underline-offset: 0.25em;
   }
 
-  .tab__close {
+  .close {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -58,7 +59,7 @@ template.innerHTML = /* html */ `
   <style>${styles}</style>
 
   <div part="base" class="tab">
-    <span part="label" class="tab__label">
+    <span part="label" class="label">
       <slot></slot>
     </span>
   </div>
@@ -69,7 +70,7 @@ const DEFAULT_CLOSE_DESCRIPTION = 'Press Delete to close this tab.';
 const closeControlTemplate = document.createElement('template');
 
 closeControlTemplate.innerHTML = /* html */ `
-  <span part="close" class="tab__close">
+  <span part="close" class="close">
     <slot name="close-icon">
       <svg part="close-icon" aria-hidden="true" width="0.875em" height="0.875em" viewBox="0 0 16 16" fill="currentColor">
         <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8 2.146 2.854Z" />
@@ -216,7 +217,7 @@ export class TabTrigger extends HTMLElement {
    * Syncs the close control and its accessibility attributes.
    */
   #syncCloseControl() {
-    const closeControl = this.shadowRoot?.querySelector('.tab__close') ?? null;
+    const closeControl = this.shadowRoot?.querySelector('[part~="close"]') ?? null;
 
     if (this.closable && !this.disabled) {
       this.setAttribute('aria-keyshortcuts', 'Delete');
@@ -227,11 +228,11 @@ export class TabTrigger extends HTMLElement {
       }
 
       if (!closeControl) {
-        const newCloseControl = closeControlTemplate.content.querySelector('.tab__close')?.cloneNode(true);
+        const newCloseControl = closeControlTemplate.content.querySelector('[part~="close"]')?.cloneNode(true);
 
         if (newCloseControl) {
           newCloseControl.addEventListener('click', this.#handleCloseControlClick);
-          this.shadowRoot?.querySelector('.tab')?.appendChild(newCloseControl);
+          this.shadowRoot?.querySelector('[part~="base"]')?.appendChild(newCloseControl);
         }
       }
     } else {

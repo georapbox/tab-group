@@ -30,7 +30,7 @@ describe('tab-group', () => {
     it('the tabs container should have role="tablist"', async () => {
       const el = await fixture(html`<tab-group></tab-group>`);
 
-      const tabsContainer = el.shadowRoot.querySelector('.tab-group__tabs');
+      const tabsContainer = el.shadowRoot.querySelector('[part~="tabs"]');
 
       expect(tabsContainer.getAttribute('role')).to.equal('tablist');
     });
@@ -38,7 +38,7 @@ describe('tab-group', () => {
     it('the tablist element should have aria-orientation="horizontal" when placement="top"', async () => {
       const el = await fixture(html`<tab-group placement="top"></tab-group>`);
 
-      const tabsContainer = el.shadowRoot.querySelector('.tab-group__tabs');
+      const tabsContainer = el.shadowRoot.querySelector('[part~="tabs"]');
 
       expect(tabsContainer.getAttribute('aria-orientation')).to.equal('horizontal');
     });
@@ -46,7 +46,7 @@ describe('tab-group', () => {
     it('the tablist element should have aria-orientation="horizontal" when placement="bottom"', async () => {
       const el = await fixture(html`<tab-group placement="bottom"></tab-group>`);
 
-      const tabsContainer = el.shadowRoot.querySelector('.tab-group__tabs');
+      const tabsContainer = el.shadowRoot.querySelector('[part~="tabs"]');
 
       expect(tabsContainer.getAttribute('aria-orientation')).to.equal('horizontal');
     });
@@ -54,7 +54,7 @@ describe('tab-group', () => {
     it('the tablist element should have aria-orientation="vertical" when placement="start"', async () => {
       const el = await fixture(html`<tab-group placement="start"></tab-group>`);
 
-      const tabsContainer = el.shadowRoot.querySelector('.tab-group__tabs');
+      const tabsContainer = el.shadowRoot.querySelector('[part~="tabs"]');
 
       expect(tabsContainer.getAttribute('aria-orientation')).to.equal('vertical');
     });
@@ -62,7 +62,7 @@ describe('tab-group', () => {
     it('the tablist element should have aria-orientation="vertical" when placement="end"', async () => {
       const el = await fixture(html`<tab-group placement="end"></tab-group>`);
 
-      const tabsContainer = el.shadowRoot.querySelector('.tab-group__tabs');
+      const tabsContainer = el.shadowRoot.querySelector('[part~="tabs"]');
 
       expect(tabsContainer.getAttribute('aria-orientation')).to.equal('vertical');
     });
@@ -229,7 +229,7 @@ describe('tab-group', () => {
     it('should have "tabs" CSS part', async () => {
       const el = await fixture(html`<tab-group></tab-group>`);
 
-      const tabs = el.shadowRoot.querySelector('[part*="tabs"]');
+      const tabs = el.shadowRoot.querySelector('[part~="tabs"]');
 
       expect(tabs).to.exist;
     });
@@ -237,7 +237,7 @@ describe('tab-group', () => {
     it('should have "panels" CSS part', async () => {
       const el = await fixture(html`<tab-group></tab-group>`);
 
-      const panels = el.shadowRoot.querySelector('[part*="panels"]');
+      const panels = el.shadowRoot.querySelector('[part~="panels"]');
 
       expect(panels).to.exist;
     });
@@ -453,7 +453,7 @@ describe('tab-group', () => {
       expect(el.querySelectorAll('tab-trigger').length).to.equal(3);
       expect(el.querySelectorAll('tab-panel').length).to.equal(3);
 
-      el.querySelectorAll('tab-trigger')[1].shadowRoot.querySelector('.tab__close').click();
+      el.querySelectorAll('tab-trigger')[1].shadowRoot.querySelector('[part~="close"]').click();
 
       expect(el.querySelectorAll('tab-trigger').length).to.equal(2);
       expect(el.querySelectorAll('tab-panel').length).to.equal(2);
@@ -1384,7 +1384,7 @@ describe('tab-group', () => {
         const [firstTab, secondTab] = el.querySelectorAll('tab-trigger');
         const listener = oneEvent(el, 'tab-change');
 
-        secondTab.shadowRoot.querySelector('.tab__close').click();
+        secondTab.shadowRoot.querySelector('[part~="close"]').click();
 
         const { detail } = await listener;
 
@@ -1409,7 +1409,7 @@ describe('tab-group', () => {
 
         el.addEventListener('tab-change', spy);
 
-        secondTab.shadowRoot.querySelector('.tab__close').click();
+        secondTab.shadowRoot.querySelector('[part~="close"]').click();
 
         await slotChanged;
 
@@ -1427,7 +1427,7 @@ describe('tab-group', () => {
         const tab = el.querySelector('tab-trigger');
         const listener = oneEvent(el, 'tab-change');
 
-        tab.shadowRoot.querySelector('.tab__close').click();
+        tab.shadowRoot.querySelector('[part~="close"]').click();
 
         const { detail } = await listener;
 
@@ -1446,7 +1446,7 @@ describe('tab-group', () => {
         const tab = el.querySelector('tab-trigger');
         const listener = oneEvent(el, 'tab-close');
 
-        tab.shadowRoot.querySelector('.tab__close').click();
+        tab.shadowRoot.querySelector('[part~="close"]').click();
 
         const { detail } = await listener;
 
