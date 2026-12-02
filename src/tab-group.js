@@ -604,9 +604,9 @@ export class TabGroup extends HTMLElement {
   };
 
   /**
-   * Handles the tab close button click event.
+   * Handles the tab close event.
    *
-   * @param {Event} evt - The click event.
+   * @param {Event} evt - The close event.
    */
   #handleTabClose = evt => {
     const { tab } = /** @type {CustomEvent<{tab: TabTrigger}>} */ (evt).detail;
@@ -615,10 +615,32 @@ export class TabGroup extends HTMLElement {
       return;
     }
 
+    const tabs = this.#allTabs();
+    const index = tabs.indexOf(tab);
+    const wasSelected = tab === this.#selectedTab;
+    const wasFocused = tab.matches(':focus');
     const panel = this.#panelForTab(tab);
+
+    let nextTab = null;
+
+    if (wasSelected) {
+      const nextEnabledTab = tabs.slice(index + 1).find(tab => !tab.disabled);
+      const previousEnabledTab = tabs
+        .slice(0, index)
+        .reverse()
+        .find(tab => !tab.disabled);
+
+      nextTab = nextEnabledTab ?? previousEnabledTab ?? null;
+    }
 
     tab.remove();
     panel?.remove();
+
+    if (wasSelected && nextTab) {
+      this.selectTab(nextTab);
+    } else if (wasFocused && this.#selectedTab?.parentElement === this) {
+      this.#focusAndScrollTab(this.#selectedTab);
+    }
   };
 
   /**
