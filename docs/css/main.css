@@ -146,7 +146,7 @@ tab-group.custom-style tab-trigger[selected]::part(label) {
 /* Example: custom navigation */
 .tab-navigation {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.25rem;
   margin-bottom: 0.5rem;
 }
 

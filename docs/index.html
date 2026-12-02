@@ -30,7 +30,13 @@
     </div>
 
     <h2>Examples</h2>
-    <p class="console-notice">Open your browser's developer console to inspect <code>tab-change</code> and <code>tab-close</code> events.</p>
+
+    <p>
+      <strong>Keyboard navigation:</strong> Use <kbd>Tab</kbd> to focus a tab, then use <kbd>Arrow Left</kbd> and <kbd>Arrow Right</kbd> to navigate between tabs.
+      For vertical placements, use <kbd>Arrow Up</kbd> and <kbd>Arrow Down</kbd>. Press <kbd>Home</kbd> or <kbd>End</kbd> to move to the first or last enabled tab.
+    </p>
+
+    <p>Open your browser's developer console to inspect <code>tab-change</code> and <code>tab-close</code> events.</p>
 
     <details open>
       <summary>Table of contents</summary>
@@ -41,10 +47,10 @@
         <li><a href="#example-closable">Closable tabs</a></li>
         <li><a href="#example-styling">Custom styling</a></li>
         <li><a href="#example-navigation">Custom navigation</a></li>
+        <li><a href="#example-rtl">Right-to-left direction</a></li>
       </ol>
     </details>
 
-    <!-- Example 1 -->
     <h3 id="example-basic">Basic tabs and overflow</h3>
     <p>Click a tab to select it, or use the arrow keys to navigate. When the tablist overflows, scroll horizontally using the browser's native scrolling behavior.</p>
 
@@ -83,14 +89,6 @@
         </tab-group>
       </browser-window>
 
-      <p style="margin-top: 0.75rem;">
-        <small>
-          <em>
-            Use <kbd>Tab</kbd> to enter the tablist, then <kbd>Arrow Left</kbd> and <kbd>Arrow Right</kbd> to navigate.
-          </em>
-        </small>
-      </p>
-
       <details>
         <summary>Code sample</summary>
 <pre><code class="language-html">&lt;tab-group id=&quot;basic-tabs&quot;&gt;
@@ -127,7 +125,6 @@
       </details>
     </div>
 
-    <!-- Example 2 -->
     <h3 id="example-placement">Tab placement</h3>
     <p>Tabs can be positioned above, below, to the left, or to the right of their panels using the <code>placement</code> attribute.</p>
 
@@ -213,7 +210,6 @@
       </details>
     </div>
 
-    <!-- Example 3 -->
     <h3 id="example-manual">Manual activation</h3>
     <p>With <code>activation="manual"</code>, arrow keys move focus without changing the selected tab. Press <kbd>Enter</kbd> or <kbd>Space</kbd> to select it. Here, <code>no-tab-cycling</code> also prevents wrapping at either end.</p>
 
@@ -246,7 +242,6 @@
       </details>
     </div>
 
-    <!-- Example 4 -->
     <h3 id="example-closable">Closable tabs</h3>
     <p>
       Tabs with the <code>closable</code> attribute have a close control and support the <kbd>Delete</kbd> key.
@@ -289,9 +284,8 @@
       </details>
     </div>
 
-    <!-- Example 5 -->
     <h3 id="example-styling">Custom styling</h3>
-    <p>Customize the component with CSS custom properties and exposed CSS Parts, without changing its behavior.</p>
+    <p>Customize the component's appearance using standard CSS and exposed CSS Parts, without changing its behavior.</p>
 
     <div class="card">
       <browser-window url="https://github.com/georapbox/tab-group" icon>
@@ -366,12 +360,12 @@ tab-group.custom-style tab-trigger[selected]::part(label) {
       <div class="card">
         <browser-window url="https://github.com/georapbox/tab-group" icon>
           <div class="tab-navigation">
-            <button type="button" id="previous-tab">← Previous</button>
-            <button type="button" id="next-tab">Next →</button>
+            <button type="button" id="previous-tab" aria-label="Previous">←</button>
+            <button type="button" id="next-tab" aria-label="Next">→</button>
           </div>
 
           <tab-group id="navigation-tabs">
-            <tab-trigger selected>Overview</tab-trigger>
+            <tab-trigger>Overview</tab-trigger>
             <tab-panel>Overview panel.</tab-panel>
 
             <tab-trigger closable>Settings</tab-trigger>
@@ -396,7 +390,7 @@ tab-group.custom-style tab-trigger[selected]::part(label) {
 &lt;/div&gt;
 
 &lt;tab-group id="navigation-tabs"&gt;
-  &lt;tab-trigger selected&gt;Overview&lt;/tab-trigger&gt;
+  &lt;tab-trigger&gt;Overview&lt;/tab-trigger&gt;
   &lt;tab-panel&gt;Overview panel.&lt;/tab-panel&gt;
 
   &lt;tab-trigger closable&gt;Settings&lt;/tab-trigger&gt;
@@ -449,6 +443,41 @@ tab-group.custom-style tab-trigger[selected]::part(label) {
 
   updateNavigation();
 &lt;/script&gt;</code></pre>
+        </details>
+      </div>
+
+      <h3 id="example-rtl">Right-to-left direction</h3>
+      <p>
+        The component supports right-to-left layouts using the <code>dir="rtl"</code> attribute. In horizontal layouts,
+        the arrow key navigation is reversed to follow the text direction.
+      </p>
+
+      <div class="card">
+        <browser-window url="https://github.com/georapbox/tab-group" icon>
+          <tab-group dir="rtl" lang="ar">
+            <tab-trigger>نظرة عامة</tab-trigger>
+            <tab-panel>محتوى نظرة عامة.</tab-panel>
+
+            <tab-trigger>الإعدادات</tab-trigger>
+            <tab-panel>محتوى الإعدادات.</tab-panel>
+
+            <tab-trigger>الأمان</tab-trigger>
+            <tab-panel>محتوى الأمان.</tab-panel>
+          </tab-group>
+        </browser-window>
+
+        <details>
+          <summary>Code sample</summary>
+<pre><code class="language-html">&lt;tab-group dir="rtl" lang="ar"&gt;
+  &lt;tab-trigger&gt;نظرة عامة&lt;/tab-trigger&gt;
+  &lt;tab-panel&gt;محتوى نظرة عامة.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger&gt;الإعدادات&lt;/tab-trigger&gt;
+  &lt;tab-panel&gt;محتوى الإعدادات.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger&gt;الأمان&lt;/tab-trigger&gt;
+  &lt;tab-panel&gt;محتوى الأمان.&lt;/tab-panel&gt;
+&lt;/tab-group&gt;</code></pre>
         </details>
       </div>
 
