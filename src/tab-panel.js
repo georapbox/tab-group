@@ -6,6 +6,10 @@ const styles = /* css */ `
     display: block;
   }
 
+  :host(:focus-visible) {
+    outline: 2px solid currentColor;
+  }
+
   :host([hidden]),
   [hidden],
   ::slotted([hidden]) {
@@ -23,7 +27,10 @@ const template = document.createElement('template');
 
 template.innerHTML = /* html */ `
   <style>${styles}</style>
-  <div part="base"><slot></slot></div>
+
+  <div part="base">
+    <slot></slot>
+  </div>
 `;
 
 /**
@@ -60,6 +67,10 @@ export class TabPanel extends HTMLElement {
   connectedCallback() {
     this.setAttribute('slot', 'panel');
     this.setAttribute('role', 'tabpanel');
+
+    if (!this.hasAttribute('tabindex')) {
+      this.tabIndex = 0;
+    }
 
     if (!this.#hasConnected) {
       this.hidden = true;
