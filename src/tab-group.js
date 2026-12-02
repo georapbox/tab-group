@@ -5,8 +5,6 @@ import { TabPanel } from './tab-panel.js';
 
 const styles = /* css */ `
   :host {
-    --tab-group-selected-tab-background-color: transparent;
-
     box-sizing: border-box;
     display: block;
   }

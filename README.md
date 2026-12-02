@@ -158,8 +158,6 @@ const group = document.querySelector('tab-group');
 group.selectTabByIndex(1);
 ```
 
-This example uses the global registry and the default tag name.
-
 #### Events
 
 | Name | Type | Description | Event Detail |
@@ -226,7 +224,11 @@ group.addEventListener('tab-close', event => {
 
 The event is dispatched before the tab is removed. The `<tab-group>` handles it by removing the tab and its associated panel.
 
-Closing a selected tab may subsequently cause a `tab-change` event if the group's selection changes.
+When the selected tab is closed, the group selects and focuses the next enabled tab, falling back to the previous enabled tab if necessary. If no enabled tabs remain, no tab is selected.
+
+Closing an unselected tab preserves the current selection. If the closed tab had keyboard focus, focus is restored to the selected tab.
+
+A `tab-change` event is dispatched whenever closing a tab changes the selection.
 
 #### Slot
 
