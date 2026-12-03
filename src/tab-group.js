@@ -27,7 +27,7 @@ const styles = /* css */ `
     width: 100%;
   }
 
-  .tabs {
+  .tablist {
     display: flex;
     min-width: 0;
     padding: 0.25rem;
@@ -36,7 +36,7 @@ const styles = /* css */ `
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .tabs {
+    .tablist {
       scroll-behavior: auto;
     }
   }
@@ -46,7 +46,7 @@ const styles = /* css */ `
   }
 
   /* placement="bottom" */
-  :host([placement="bottom"]) .tabs {
+  :host([placement="bottom"]) .tablist {
     order: 1;
   }
 
@@ -56,8 +56,8 @@ const styles = /* css */ `
     flex-direction: row;
   }
 
-  :host([placement="start"]) .tabs,
-  :host([placement="end"]) .tabs {
+  :host([placement="start"]) .tablist,
+  :host([placement="end"]) .tablist {
     flex-direction: column;
     align-items: flex-start;
   }
@@ -69,7 +69,7 @@ const styles = /* css */ `
   }
 
   /* placement="end" */
-  :host([placement="end"]) .tabs {
+  :host([placement="end"]) .tablist {
     order: 1;
   }
 `;
@@ -80,7 +80,7 @@ template.innerHTML = /* html */ `
   <style>${styles}</style>
 
   <div part="base" class="tab-group">
-    <div part="tabs" class="tabs" role="tablist" tabindex="-1">
+    <div part="tablist" class="tablist" role="tablist" tabindex="-1">
       <slot name="tab"></slot>
     </div>
 
@@ -103,7 +103,7 @@ template.innerHTML = /* html */ `
  * @slot panel - Contains the tab panels. Assigned automatically by each `<tab-panel>`.
  *
  * @csspart base - The tab group's base wrapper.
- * @csspart tabs - The container holding the tab triggers.
+ * @csspart tablist - The container holding the tabs.
  * @csspart panels - The container holding the tab panels.
  *
  * @event {CustomEvent} tab-change - Dispatched when the selected tab changes, except during initial rendering.
@@ -111,6 +111,15 @@ template.innerHTML = /* html */ `
 export class TabGroup extends HTMLElement {
   /** @type {boolean} */
   #hasTabSlotChangedOnce = false;
+
+  /** @type {HTMLSlotElement | null} */
+  #tabSlot = null;
+
+  /** @type {HTMLSlotElement | null} */
+  #panelSlot = null;
+
+  /** @type {HTMLDivElement | null} */
+  #tabList = null;
 
   /** @type {TabTrigger | null} */
   #selectedTab = null;
@@ -124,10 +133,14 @@ export class TabGroup extends HTMLElement {
       shadowRoot = this.attachShadow({ mode: 'open' });
       shadowRoot.appendChild(template.content.cloneNode(true));
     }
+
+    this.#tabSlot = shadowRoot.querySelector('slot[name="tab"]');
+    this.#panelSlot = shadowRoot.querySelector('slot[name="panel"]');
+    this.#tabList = shadowRoot.querySelector('[part~="tablist"]');
   }
 
   static get observedAttributes() {
-    return ['placement'];
+    return ['placement', 'tablist-label'];
   }
 
   /**
@@ -138,8 +151,20 @@ export class TabGroup extends HTMLElement {
    * @param {string | null} newValue - The new value of the attribute.
    */
   attributeChangedCallback(name, oldValue, newValue) {
-    if (name === 'placement' && oldValue !== newValue) {
+    if (oldValue === newValue) {
+      return;
+    }
+
+    if (name === 'placement') {
       this.#syncOrientation();
+    }
+
+    if (name === 'tablist-label') {
+      if (newValue === null) {
+        this.#tabList?.removeAttribute('aria-label');
+      } else {
+        this.#tabList?.setAttribute('aria-label', newValue);
+      }
     }
   }
 
@@ -203,22 +228,38 @@ export class TabGroup extends HTMLElement {
   }
 
   /**
+   * Provides an accessible name for the tablist.
+   *
+   * @type {string | null}
+   * @attribute tablist-label
+   * @reflect
+   * @default null
+   */
+  get tablistLabel() {
+    return this.getAttribute('tablist-label');
+  }
+
+  set tablistLabel(value) {
+    if (value == null) {
+      this.removeAttribute('tablist-label');
+    } else {
+      this.setAttribute('tablist-label', value);
+    }
+  }
+
+  /**
    * Lifecycle method that is called when the element is first connected to the DOM.
    */
   connectedCallback() {
     this.#upgradeProperty('placement');
     this.#upgradeProperty('activation');
     this.#upgradeProperty('noTabCycling');
+    this.#upgradeProperty('tablistLabel');
 
-    const tabSlot = this.shadowRoot?.querySelector('slot[name=tab]') ?? null;
-    const panelSlot = this.shadowRoot?.querySelector('slot[name=panel]') ?? null;
-    /** @type {HTMLDivElement | null} */
-    const tabsContainer = this.shadowRoot?.querySelector('[part~="tabs"]') ?? null;
-
-    tabSlot?.addEventListener('slotchange', this.#handleSlotChange);
-    panelSlot?.addEventListener('slotchange', this.#handleSlotChange);
-    tabsContainer?.addEventListener('click', this.#handleTabClick);
-    tabsContainer?.addEventListener('keydown', this.#handleKeyDown);
+    this.#tabSlot?.addEventListener('slotchange', this.#handleSlotChange);
+    this.#panelSlot?.addEventListener('slotchange', this.#handleSlotChange);
+    this.#tabList?.addEventListener('click', this.#handleTabClick);
+    this.#tabList?.addEventListener('keydown', this.#handleKeyDown);
     this.addEventListener('tab-close', this.#handleTabClose);
 
     this.#hideEmptyTabGroup();
@@ -229,15 +270,10 @@ export class TabGroup extends HTMLElement {
    * Lifecycle method that is called when the element is disconnected from the DOM.
    */
   disconnectedCallback() {
-    const tabSlot = this.shadowRoot?.querySelector('slot[name=tab]') ?? null;
-    const panelSlot = this.shadowRoot?.querySelector('slot[name=panel]') ?? null;
-    /** @type {HTMLDivElement | null} */
-    const tabsContainer = this.shadowRoot?.querySelector('[part~="tabs"]') ?? null;
-
-    tabSlot?.removeEventListener('slotchange', this.#handleSlotChange);
-    panelSlot?.removeEventListener('slotchange', this.#handleSlotChange);
-    tabsContainer?.removeEventListener('click', this.#handleTabClick);
-    tabsContainer?.removeEventListener('keydown', this.#handleKeyDown);
+    this.#tabSlot?.removeEventListener('slotchange', this.#handleSlotChange);
+    this.#panelSlot?.removeEventListener('slotchange', this.#handleSlotChange);
+    this.#tabList?.removeEventListener('click', this.#handleTabClick);
+    this.#tabList?.removeEventListener('keydown', this.#handleKeyDown);
     this.removeEventListener('tab-close', this.#handleTabClose);
   }
 
@@ -247,13 +283,11 @@ export class TabGroup extends HTMLElement {
    * @returns {'ltr' | 'rtl'} - The direction of the tab group.
    */
   #getDirectionality() {
-    return /** @type {'ltr' | 'rtl'} */ (
-      CSS.supports('selector(:dir(ltr))')
-        ? this.matches(':dir(ltr)')
-          ? 'ltr'
-          : 'rtl'
-        : getComputedStyle(this).direction || 'ltr'
-    );
+    if (CSS.supports('selector(:dir(rtl))')) {
+      return this.matches(':dir(rtl)') ? 'rtl' : 'ltr';
+    }
+
+    return getComputedStyle(this).direction === 'rtl' ? 'rtl' : 'ltr';
   }
 
   /**
@@ -435,17 +469,15 @@ export class TabGroup extends HTMLElement {
    * Syncs the tablist orientation based on the placement.
    */
   #syncOrientation() {
-    const tabsContainer = this.shadowRoot?.querySelector('[part~="tabs"]') ?? null;
     const isVertical = this.placement === 'start' || this.placement === 'end';
 
-    tabsContainer?.setAttribute('aria-orientation', isVertical ? 'vertical' : 'horizontal');
+    this.#tabList?.setAttribute('aria-orientation', isVertical ? 'vertical' : 'horizontal');
   }
 
   /**
    * Sets the given tab as selected and shows the panel corresponding to the given tab.
    * Differentiates from `selectTab()` in that it does not emit any events or focus the tab.
-   * Used internally to set the selected tab when a tab is selected by a side effect,
-   * eg. when a tabs and panels are added or removeda and there is a need to select a new tab.
+   * Used internally when tabs or panels are added or removed and the selection needs to be updated.
    *
    * @param {TabTrigger | null} tab - The tab to be selected.
    */
@@ -524,70 +556,55 @@ export class TabGroup extends HTMLElement {
       return;
     }
 
+    // Handle tab activation.
+    if (evt.key === 'Enter' || evt.key === ' ') {
+      this.selectTab(evt.target);
+      evt.preventDefault();
+      return;
+    }
+
+    // Handle tab navigation.
     const placement = this.placement;
     const orientation = placement === 'top' || placement === 'bottom' ? 'horizontal' : 'vertical';
-    const directionality = this.#getDirectionality();
+
+    if (
+      (orientation === 'horizontal' && (evt.key === 'ArrowUp' || evt.key === 'ArrowDown')) ||
+      (orientation === 'vertical' && (evt.key === 'ArrowLeft' || evt.key === 'ArrowRight'))
+    ) {
+      return;
+    }
+
     let tab;
 
     switch (evt.key) {
       case 'ArrowLeft':
-        if (orientation === 'horizontal') {
-          tab = directionality === 'ltr' ? this.#prevTab() : this.#nextTab();
-          if (tab) {
-            this.activation === 'manual' ? this.#focusAndScrollTab(tab) : this.selectTab(tab);
-          }
-        }
+        tab = this.#getDirectionality() === 'ltr' ? this.#prevTab() : this.#nextTab();
         break;
       case 'ArrowRight':
-        if (orientation === 'horizontal') {
-          tab = directionality === 'ltr' ? this.#nextTab() : this.#prevTab();
-          if (tab) {
-            this.activation === 'manual' ? this.#focusAndScrollTab(tab) : this.selectTab(tab);
-          }
-        }
+        tab = this.#getDirectionality() === 'ltr' ? this.#nextTab() : this.#prevTab();
         break;
       case 'ArrowUp':
-        if (orientation === 'vertical') {
-          tab = this.#prevTab();
-          if (tab) {
-            this.activation === 'manual' ? this.#focusAndScrollTab(tab) : this.selectTab(tab);
-          }
-        }
+        tab = this.#prevTab();
         break;
       case 'ArrowDown':
-        if (orientation === 'vertical') {
-          tab = this.#nextTab();
-          if (tab) {
-            this.activation === 'manual' ? this.#focusAndScrollTab(tab) : this.selectTab(tab);
-          }
-        }
+        tab = this.#nextTab();
         break;
       case 'Home':
         tab = this.#firstTab();
-        if (tab) {
-          this.activation === 'manual' ? this.#focusAndScrollTab(tab) : this.selectTab(tab);
-        }
         break;
       case 'End':
         tab = this.#lastTab();
-        if (tab) {
-          this.activation === 'manual' ? this.#focusAndScrollTab(tab) : this.selectTab(tab);
-        }
-        break;
-      case 'Enter':
-      case ' ':
-        tab = evt.target;
-        if (tab) {
-          this.selectTab(tab);
-        }
         break;
       default:
         // Any other key press is ignored and passed back to the browser.
         return;
     }
 
-    // The browser might have some native functionality bound to the arrow keys, home or end.
-    // `preventDefault()` is called to prevent the browser from taking any actions.
+    if (tab) {
+      this.activation === 'manual' ? this.#focusAndScrollTab(tab) : this.selectTab(tab);
+    }
+
+    // Prevent the browser's default behavior for handled navigation keys.
     evt.preventDefault();
   };
 
@@ -677,7 +694,7 @@ export class TabGroup extends HTMLElement {
    *
    * @see https://web.dev/articles/custom-elements-best-practices#make_properties_lazy
    *
-   * @param {'placement' | 'activation' | 'noTabCycling'} prop - The property to upgrade.
+   * @param {'placement' | 'activation' | 'noTabCycling' | 'tablistLabel'} prop - The property to upgrade.
    */
   #upgradeProperty(prop) {
     const instance = /** @type {HTMLElement & Record<string, unknown>} */ (this);

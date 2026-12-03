@@ -30,41 +30,41 @@ describe('tab-group', () => {
     it('the tabs container should have role="tablist"', async () => {
       const el = await fixture(html`<tab-group></tab-group>`);
 
-      const tabsContainer = el.shadowRoot.querySelector('[part~="tabs"]');
+      const tabList = el.shadowRoot.querySelector('[part~="tablist"]');
 
-      expect(tabsContainer.getAttribute('role')).to.equal('tablist');
+      expect(tabList.getAttribute('role')).to.equal('tablist');
     });
 
     it('the tablist element should have aria-orientation="horizontal" when placement="top"', async () => {
       const el = await fixture(html`<tab-group placement="top"></tab-group>`);
 
-      const tabsContainer = el.shadowRoot.querySelector('[part~="tabs"]');
+      const tabList = el.shadowRoot.querySelector('[part~="tablist"]');
 
-      expect(tabsContainer.getAttribute('aria-orientation')).to.equal('horizontal');
+      expect(tabList.getAttribute('aria-orientation')).to.equal('horizontal');
     });
 
     it('the tablist element should have aria-orientation="horizontal" when placement="bottom"', async () => {
       const el = await fixture(html`<tab-group placement="bottom"></tab-group>`);
 
-      const tabsContainer = el.shadowRoot.querySelector('[part~="tabs"]');
+      const tabList = el.shadowRoot.querySelector('[part~="tablist"]');
 
-      expect(tabsContainer.getAttribute('aria-orientation')).to.equal('horizontal');
+      expect(tabList.getAttribute('aria-orientation')).to.equal('horizontal');
     });
 
     it('the tablist element should have aria-orientation="vertical" when placement="start"', async () => {
       const el = await fixture(html`<tab-group placement="start"></tab-group>`);
 
-      const tabsContainer = el.shadowRoot.querySelector('[part~="tabs"]');
+      const tabList = el.shadowRoot.querySelector('[part~="tablist"]');
 
-      expect(tabsContainer.getAttribute('aria-orientation')).to.equal('vertical');
+      expect(tabList.getAttribute('aria-orientation')).to.equal('vertical');
     });
 
     it('the tablist element should have aria-orientation="vertical" when placement="end"', async () => {
       const el = await fixture(html`<tab-group placement="end"></tab-group>`);
 
-      const tabsContainer = el.shadowRoot.querySelector('[part~="tabs"]');
+      const tabList = el.shadowRoot.querySelector('[part~="tablist"]');
 
-      expect(tabsContainer.getAttribute('aria-orientation')).to.equal('vertical');
+      expect(tabList.getAttribute('aria-orientation')).to.equal('vertical');
     });
 
     it('the selected tab should have aria-selected="true"', async () => {
@@ -145,6 +145,28 @@ describe('tab-group', () => {
 
       expect(tab.ariaControlsElements).to.be.empty;
     });
+
+    it('the tablist element should have aria-label when tablist-label is provided', async () => {
+      const el = await fixture(html`<tab-group tablist-label="Account settings"></tab-group>`);
+
+      const tabList = el.shadowRoot.querySelector('[part~="tablist"]');
+
+      expect(tabList.getAttribute('aria-label')).to.equal('Account settings');
+    });
+
+    it('should update the tablist aria-label when tablistLabel changes', async () => {
+      const el = await fixture(html`<tab-group></tab-group>`);
+
+      const tabList = el.shadowRoot.querySelector('[part~="tablist"]');
+
+      el.tablistLabel = 'Account settings';
+
+      expect(tabList.getAttribute('aria-label')).to.equal('Account settings');
+
+      el.tablistLabel = null;
+
+      expect(tabList.hasAttribute('aria-label')).to.be.false;
+    });
   });
 
   describe('attributes - properties', () => {
@@ -155,7 +177,7 @@ describe('tab-group', () => {
       expect(el.placement).to.equal('top');
     });
 
-    it('reflects property "placelement" to attribute "placement"', async () => {
+    it('reflects property "placement" to attribute "placement"', async () => {
       const el = await fixture(html`<tab-group></tab-group>`);
 
       el.placement = 'top';
@@ -184,6 +206,44 @@ describe('tab-group', () => {
       el.activation = null;
 
       expect(el.activation).to.equal('auto');
+    });
+
+    // noTabCycling
+    it('reflects attribute "no-tab-cycling" to property "noTabCycling"', async () => {
+      const el = await fixture(html`<tab-group no-tab-cycling></tab-group>`);
+
+      expect(el.noTabCycling).to.be.true;
+    });
+
+    it('reflects property "noTabCycling" to attribute "no-tab-cycling"', async () => {
+      const el = await fixture(html`<tab-group></tab-group>`);
+
+      el.noTabCycling = true;
+
+      expect(el.hasAttribute('no-tab-cycling')).to.be.true;
+
+      el.noTabCycling = false;
+
+      expect(el.hasAttribute('no-tab-cycling')).to.be.false;
+    });
+
+    // tablistLabel
+    it('reflects attribute "tablist-label" to property "tablistLabel"', async () => {
+      const el = await fixture(html`<tab-group tablist-label="Account settings"></tab-group>`);
+
+      expect(el.tablistLabel).to.equal('Account settings');
+    });
+
+    it('reflects property "tablistLabel" to attribute "tablist-label"', async () => {
+      const el = await fixture(html`<tab-group></tab-group>`);
+
+      el.tablistLabel = 'Account settings';
+
+      expect(el.getAttribute('tablist-label')).to.equal('Account settings');
+
+      el.tablistLabel = null;
+
+      expect(el.hasAttribute('tablist-label')).to.be.false;
     });
   });
 
@@ -226,12 +286,12 @@ describe('tab-group', () => {
       expect(base).to.exist;
     });
 
-    it('should have "tabs" CSS part', async () => {
+    it('should have "tablist" CSS part', async () => {
       const el = await fixture(html`<tab-group></tab-group>`);
 
-      const tabs = el.shadowRoot.querySelector('[part~="tabs"]');
+      const tabList = el.shadowRoot.querySelector('[part~="tablist"]');
 
-      expect(tabs).to.exist;
+      expect(tabList).to.exist;
     });
 
     it('should have "panels" CSS part', async () => {

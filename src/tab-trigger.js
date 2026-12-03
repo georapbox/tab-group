@@ -5,10 +5,16 @@ const styles = /* css */ `
     box-sizing: border-box;
     display: inline-block;
     scroll-margin: 2px;
+    cursor: pointer;
   }
 
   :host(:focus-visible) {
     outline: 2px solid currentColor;
+  }
+
+  :host([disabled]) {
+    opacity: 0.7;
+    cursor: not-allowed;
   }
 
   :host([hidden]),
@@ -30,12 +36,6 @@ const styles = /* css */ `
     width: 100%;
     padding: 0.375rem 0.75rem;
     white-space: nowrap;
-    cursor: pointer;
-  }
-
-  :host([disabled]) .tab {
-    opacity: 0.7;
-    cursor: not-allowed;
   }
 
   :host([selected]) .label {

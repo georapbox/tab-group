@@ -14,6 +14,7 @@ describe('tab-group upgrading', () => {
     el.placement = 'start';
     el.activation = 'manual';
     el.noTabCycling = true;
+    el.tablistLabel = 'Account settings';
 
     // Register and explicitly upgrade the detached element.
     TabGroup.define();
@@ -25,5 +26,6 @@ describe('tab-group upgrading', () => {
     expect(el.getAttribute('placement')).to.equal('start');
     expect(el.getAttribute('activation')).to.equal('manual');
     expect(el.getAttribute('no-tab-cycling')).to.equal('');
+    expect(el.getAttribute('tablist-label')).to.equal('Account settings');
   });
 });

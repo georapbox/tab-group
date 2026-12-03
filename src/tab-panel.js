@@ -68,10 +68,6 @@ export class TabPanel extends HTMLElement {
     this.setAttribute('slot', 'panel');
     this.setAttribute('role', 'tabpanel');
 
-    if (!this.hasAttribute('tabindex')) {
-      this.tabIndex = 0;
-    }
-
     if (!this.#hasConnected) {
       this.hidden = true;
       this.#hasConnected = true;
