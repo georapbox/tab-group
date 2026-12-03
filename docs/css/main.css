@@ -13,33 +13,22 @@
   color: #000;
 }
 
-body:not(.no-js) tab-group:not(:defined) {
-  display: none;
-}
+.component-description {
+  p {
+    margin: 0 0 0.5rem;
 
-body.no-js tab-trigger,
-body.no-js tab-panel {
-  display: block;
-}
-
-body.no-js tab-panel {
-  margin-block-end: 1rem;
-}
-
-.component-description p {
-  margin: 0 0 0.5rem;
-}
-
-.component-description p:last-child {
-  margin-bottom: 0;
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
 }
 
 .table-of-contents {
   columns: 16rem 2;
-}
 
-.table-of-contents>li {
-  line-height: 1.7;
+  & > li {
+    line-height: 1.7;
+  }
 }
 
 .back-top {
@@ -54,93 +43,113 @@ body.no-js tab-panel {
   border-radius: 6px;
   border: 1px solid var(--border);
   margin-bottom: 0.5rem;
+
+  & > details {
+    margin-bottom: 0;
+  }
 }
 
-.card > details {
-  margin-bottom: 0;
+browser-window {
+  --bw-background: light-dark(#ffffff, var(--background-alt));
+  --min-browser-window-height: 9.0625rem;
+
+  display: block;
+  min-height: var(--min-browser-window-height);
+
+  &::part(base) {
+    border-color: var(--border);
+    border-radius: var(--border-radius);
+    min-height: calc(var(--min-browser-window-height) - 2px);
+  }
+
+  &::part(main) {
+    padding: 0.5rem 1rem;
+  }
 }
 
-.card details summary {
-  font-weight: 500;
+/* Prevent FOUC while the components are loading. */
+body:not(.no-js) tab-group:not(:defined) {
+  display: none;
 }
 
+/* Provide a readable fallback when JavaScript is unavailable. */
+body.no-js tab-group:not(:defined) {
+  display: block;
+
+  > tab-trigger {
+    display: block;
+    font-weight: 600;
+    margin-block-end: 0.5rem;
+  }
+
+  > tab-panel {
+    display: block;
+    margin-block-end: 1.5rem;
+  }
+
+  > tab-panel:last-child {
+    margin-block-end: 0;
+  }
+}
+
+/* Example: Tab placement */
 .placement-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
   color-scheme: light dark;
-}
 
-.placement-grid > div {
-  min-width: 0;
-  padding: 1rem;
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
-}
+  & > div {
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+  }
 
-.placement-grid h4 {
-  margin: 0 0 0.75rem;
-  padding-bottom: 0.625rem;
-  border-bottom: 1px solid var(--border);
-  font-size: 0.9375rem;
-}
+  h4 {
+    margin: 0 0 0.75rem;
+    padding-bottom: 0.625rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9375rem;
+  }
 
-@media (max-width: 43.75rem) {
-  .placement-grid {
+  @media (max-width: 43.75rem) {
     grid-template-columns: 1fr;
   }
 }
 
-browser-window {
-  --min-browser-window-height: 9.0625rem;
-  min-height: var(--min-browser-window-height);
-  display: block;
-}
-
-browser-window::part(base) {
-  min-height: calc(var(--min-browser-window-height) - 2px);
-}
-
-browser-window::part(main) {
-  padding: 0.5rem 1rem;
-}
-
-@media (prefers-color-scheme: dark) {
-  browser-window {
-    --bw-background: var(--background-alt);
-  }
-}
-
 /* Example: custom styling */
-tab-group.custom-style {
+tab-group:defined.custom-style {
   color-scheme: light dark;
   border: 1px solid light-dark(#dbdbdb, #494c50);
   border-radius: 0.25rem;
   background-color: light-dark(#ffffff, #202125);
   overflow: hidden;
-}
 
-tab-group.custom-style::part(tabs) {
-  padding: 0.5rem;
-}
+  &::part(tablist) {
+    padding: 0.5rem;
+  }
 
-tab-group.custom-style::part(panels) {
-  padding: 1rem;
-  border-top: 1px solid light-dark(#dbdbdb, #494c50);
-}
+  &::part(panels) {
+    padding: 1rem;
+    border-top: 1px solid light-dark(#dbdbdb, #494c50);
+  }
 
-tab-group.custom-style tab-trigger:focus-visible {
-  outline-color: light-dark(#d7d7d7, #ffffff);
-}
+  tab-trigger {
+    &:focus-visible {
+      outline-color: light-dark(#d7d7d7, #ffffff);
+    }
 
-tab-group.custom-style tab-trigger[selected] {
-  color: light-dark(#ffffff, #202125);
-  background-color: light-dark(#005fcc, #99c8ff);
-  border-radius: 0.25rem;
-}
+    &[selected] {
+      color: light-dark(#ffffff, #202125);
+      background-color: light-dark(#005fcc, #99c8ff);
+      border-radius: 0.25rem;
 
-tab-group.custom-style tab-trigger[selected]::part(label) {
-  text-decoration: none;
+      &::part(label) {
+        text-decoration: none;
+      }
+    }
+  }
 }
 
 /* Example: custom navigation */
@@ -148,8 +157,8 @@ tab-group.custom-style tab-trigger[selected]::part(label) {
   display: flex;
   gap: 0.25rem;
   margin-bottom: 0.5rem;
-}
 
-.tab-navigation button {
-  margin: 0;
+  & > button {
+    margin: 0;
+  }
 }

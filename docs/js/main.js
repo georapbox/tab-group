@@ -1,5 +1,13 @@
 import '../lib/browser-window.js';
 
+document.querySelectorAll('h3[id^="example-"]').forEach((el, index) => {
+  el.insertAdjacentHTML('afterbegin', `<a href="#${el.getAttribute('id')}">#</a> Example ${index + 1} - `);
+});
+
+document.querySelectorAll('.card').forEach(el => {
+  el.insertAdjacentHTML('afterend', `<div class="back-top"><a href="#">↑ Back to top</a></div>`);
+});
+
 const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
 const basePath = isLocal ? '../..' : '..';
 const componentUrl = `${basePath}/dist/tab-group.js`;
