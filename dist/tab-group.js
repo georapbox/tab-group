@@ -7,15 +7,26 @@
  * @author George Raptis <georapbox@gmail.com>
  * @license MIT
  */
-var _=`
+var x=`
   :host {
     box-sizing: border-box;
     display: inline-block;
-    contain: content;
+    scroll-margin: 2px;
+    cursor: pointer;
+  }
+
+  :host(:focus-visible) {
+    outline: 2px solid currentColor;
+  }
+
+  :host([disabled]) {
+    opacity: 0.7;
+    cursor: not-allowed;
   }
 
   :host([hidden]),
-  [hidden] {
+  [hidden],
+  ::slotted([hidden]) {
     display: none !important;
   }
 
@@ -28,24 +39,18 @@ var _=`
   .tab {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.25em;
     width: 100%;
     padding: 0.375rem 0.75rem;
     white-space: nowrap;
-    cursor: pointer;
   }
 
-  :host([disabled]) .tab {
-    opacity: 0.7;
-    cursor: not-allowed;
+  :host([selected]) .label {
+    text-decoration: underline 0.125em;
+    text-underline-offset: 0.25em;
   }
 
-  :host([selected]) .tab {
-    color: var(--tab-group-selected-tab-color);
-    background-color: var(--tab-group-selected-tab-background-color);
-  }
-
-  .tab__close {
+  .close {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -53,29 +58,35 @@ var _=`
     font-size: inherit;
     cursor: pointer;
   }
-`,u=document.createElement("template");u.innerHTML=`
-  <style>${_}</style>
+`,p=document.createElement("template");p.innerHTML=`
+  <style>${x}</style>
 
   <div part="base" class="tab">
-    <slot></slot>
+    <span part="label" class="label">
+      <slot></slot>
+    </span>
   </div>
-`;var d="Press Delete to close this tab.",p=document.createElement("template");p.innerHTML=`
-  <span part="close-tab" class="tab__close">
+`;var u="Press Delete to close this tab.",m=document.createElement("template");m.innerHTML=`
+  <span part="close" class="close">
     <slot name="close-icon">
-      <svg part="close-tab-icon" aria-hidden="true" width="0.875em" height="0.875em" viewBox="0 0 16 16" fill="currentColor">
+      <svg part="close-icon" aria-hidden="true" width="0.875em" height="0.875em" viewBox="0 0 16 16" fill="currentColor">
         <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8 2.146 2.854Z" />
       </svg>
     </slot>
   </span>
-`;var r=class extends HTMLElement{#t=!1;constructor(){super();let t=this.shadowRoot;t||(t=this.attachShadow({mode:"open"}),t.appendChild(u.content.cloneNode(!0)))}static get observedAttributes(){return["selected","disabled","closable"]}attributeChangedCallback(t,e,s){t==="selected"&&e!==s&&(this.setAttribute("aria-selected",this.selected.toString()),this.setAttribute("tabindex",this.disabled||!this.selected?"-1":"0")),t==="disabled"&&e!==s&&(this.setAttribute("aria-disabled",this.disabled.toString()),this.setAttribute("tabindex",this.disabled||!this.selected?"-1":"0")),(t==="closable"||t==="disabled")&&e!==s&&this.#s()}connectedCallback(){this.#n("selected"),this.#n("disabled"),this.#n("closable"),this.setAttribute("slot","tab"),this.setAttribute("role","tab"),this.setAttribute("aria-selected",this.selected.toString()),this.setAttribute("tabindex",this.disabled||!this.selected?"-1":"0"),this.#s(),this.addEventListener("keydown",this.#l)}disconnectedCallback(){this.removeEventListener("keydown",this.#l)}get selected(){return this.hasAttribute("selected")}set selected(t){this.toggleAttribute("selected",!!t)}get disabled(){return this.hasAttribute("disabled")}set disabled(t){this.toggleAttribute("disabled",!!t)}get closable(){return this.hasAttribute("closable")}set closable(t){this.toggleAttribute("closable",!!t)}#s(){let t=this.shadowRoot?.querySelector(".tab__close")??null;if(this.closable&&!this.disabled){if(this.setAttribute("aria-keyshortcuts","Delete"),this.hasAttribute("aria-description")||(this.setAttribute("aria-description",d),this.#t=!0),!t){let e=p.content.querySelector(".tab__close")?.cloneNode(!0);e&&(e.addEventListener("click",this.#r),this.shadowRoot?.querySelector(".tab")?.appendChild(e))}}else this.removeAttribute("aria-keyshortcuts"),this.#t&&(this.getAttribute("aria-description")===d&&this.removeAttribute("aria-description"),this.#t=!1),t&&(t.removeEventListener("click",this.#r),t.remove())}#r=t=>{t.stopPropagation(),this.#a()};#l=t=>{t.key!=="Delete"||!this.closable||this.disabled||t.target!==this||t.altKey||t.ctrlKey||t.metaKey||t.shiftKey||(t.preventDefault(),this.#a())};#a(){let t=new CustomEvent("tab-close",{bubbles:!0,composed:!0,detail:{tab:this}});this.dispatchEvent(t)}#n(t){let e=this;if(Object.hasOwn(e,t)){let s=e[t];delete e[t],e[t]=s}}};var y=`
+`;var a=class extends HTMLElement{#s=!1;constructor(){super();let t=this.shadowRoot;t||(t=this.attachShadow({mode:"open"}),t.appendChild(p.content.cloneNode(!0)))}static get observedAttributes(){return["selected","disabled","closable"]}attributeChangedCallback(t,e,s){t==="selected"&&e!==s&&(this.setAttribute("aria-selected",this.selected.toString()),this.setAttribute("tabindex",this.disabled||!this.selected?"-1":"0")),t==="disabled"&&e!==s&&(this.setAttribute("aria-disabled",this.disabled.toString()),this.setAttribute("tabindex",this.disabled||!this.selected?"-1":"0")),(t==="closable"||t==="disabled")&&e!==s&&this.#n()}connectedCallback(){this.#a("selected"),this.#a("disabled"),this.#a("closable"),this.setAttribute("slot","tab"),this.setAttribute("role","tab"),this.setAttribute("aria-selected",this.selected.toString()),this.setAttribute("tabindex",this.disabled||!this.selected?"-1":"0"),this.#n(),this.addEventListener("keydown",this.#e)}disconnectedCallback(){this.removeEventListener("keydown",this.#e)}get selected(){return this.hasAttribute("selected")}set selected(t){this.toggleAttribute("selected",!!t)}get disabled(){return this.hasAttribute("disabled")}set disabled(t){this.toggleAttribute("disabled",!!t)}get closable(){return this.hasAttribute("closable")}set closable(t){this.toggleAttribute("closable",!!t)}#n(){let t=this.shadowRoot?.querySelector('[part~="close"]')??null;if(this.closable&&!this.disabled){if(this.setAttribute("aria-keyshortcuts","Delete"),this.hasAttribute("aria-description")||(this.setAttribute("aria-description",u),this.#s=!0),!t){let e=m.content.querySelector('[part~="close"]')?.cloneNode(!0);e&&(e.addEventListener("click",this.#l),this.shadowRoot?.querySelector('[part~="base"]')?.appendChild(e))}}else this.removeAttribute("aria-keyshortcuts"),this.#s&&(this.getAttribute("aria-description")===u&&this.removeAttribute("aria-description"),this.#s=!1),t&&(t.removeEventListener("click",this.#l),t.remove())}#l=t=>{t.stopPropagation(),this.#i()};#e=t=>{t.key!=="Delete"||!this.closable||this.disabled||t.target!==this||t.altKey||t.ctrlKey||t.metaKey||t.shiftKey||(t.preventDefault(),this.#i())};#i(){let t=new CustomEvent("tab-close",{bubbles:!0,composed:!0,detail:{tab:this}});this.dispatchEvent(t)}#a(t){let e=this;if(Object.hasOwn(e,t)){let s=e[t];delete e[t],e[t]=s}}};var A=`
   :host {
     box-sizing: border-box;
     display: block;
-    contain: content;
+  }
+
+  :host(:focus-visible) {
+    outline: 2px solid currentColor;
   }
 
   :host([hidden]),
-  [hidden] {
+  [hidden],
+  ::slotted([hidden]) {
     display: none !important;
   }
 
@@ -84,30 +95,16 @@ var _=`
   :host *::after {
     box-sizing: inherit;
   }
-`,g=document.createElement("template");g.innerHTML=`
-  <style>${y}</style>
+`,f=document.createElement("template");f.innerHTML=`
+  <style>${A}</style>
 
-  <div part="base" class="tab-panel">
+  <div part="base">
     <slot></slot>
   </div>
-`;var a=class extends HTMLElement{#t=!1;constructor(){super();let t=this.shadowRoot;t||(t=this.attachShadow({mode:"open"}),t.appendChild(g.content.cloneNode(!0)))}connectedCallback(){this.setAttribute("slot","panel"),this.setAttribute("role","tabpanel"),this.#t||(this.hidden=!0,this.#t=!0)}};var w=`
+`;var o=class extends HTMLElement{#s=!1;constructor(){super();let t=this.shadowRoot;t||(t=this.attachShadow({mode:"open"}),t.appendChild(f.content.cloneNode(!0)))}connectedCallback(){this.setAttribute("slot","panel"),this.setAttribute("role","tabpanel"),this.#s||(this.hidden=!0,this.#s=!0)}};var E=`
   :host {
-    --tab-group-selected-tab-color: #005fcc;
-    --tab-group-selected-tab-background-color: transparent;
-    --tab-group-tabs-scroll-behavior: smooth;
-    --tab-group-scroll-button-width: 2.125em;
-    --tab-group-scroll-button-height: 2.125em;
-    --tab-group-scroll-button-inline-offset: 0rem;
-
     box-sizing: border-box;
     display: block;
-    contain: content;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    :host {
-      --tab-group-tabs-scroll-behavior: auto;
-    }
   }
 
   :host([hidden]),
@@ -124,150 +121,66 @@ var _=`
 
   .tab-group {
     display: flex;
+    flex-direction: column;
     width: 100%;
   }
 
-  .tab-group__nav {
-    position: relative;
-  }
-
-  .tab-group__nav--has-scroll-controls {
-    padding: 0 calc(var(--tab-group-scroll-button-width) + var(--tab-group-scroll-button-inline-offset));
-  }
-
-  .tab-group__scroll-button {
+  .tablist {
     display: flex;
-    justify-content: center;
-    align-items: center;
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    width: var(--tab-group-scroll-button-width);
-    height: var(--tab-group-scroll-button-height);
-    padding: 0; /* Required for iOS, otherwise the svg is not visible: https://stackoverflow.com/questions/66532071/flex-svg-behaving-strange-in-ios-safari-14-0-3 */
-    border: 0;
-    z-index: 1;
-    background-color: transparent;
-    font-size: inherit;
-    cursor: pointer;
-    color: currentColor;
-  }
-
-  .tab-group__scroll-button--start {
-    left: var(--tab-group-scroll-button-inline-offset);
-  }
-
-  .tab-group__scroll-button--end {
-    right: var(--tab-group-scroll-button-inline-offset);
-  }
-
-  :host([dir="rtl"]) .tab-group__scroll-button--start,
-  :host(:dir(rtl)) .tab-group__scroll-button--start {
-    right: var(--tab-group-scroll-button-inline-offset);
-    left: auto;
-    transform: translateY(-50%) rotate(180deg);
-  }
-
-  :host([dir="rtl"]) .tab-group__scroll-button--end,
-  :host(:dir(rtl)) .tab-group__scroll-button--end {
-    left: var(--tab-group-scroll-button-inline-offset);
-    right: auto;
-    transform: translateY(-50%) rotate(180deg);
-  }
-
-  .tab-group__tabs {
-    display: flex;
+    min-width: 0;
     padding: 0.25rem;
     overflow-x: auto;
-    scroll-behavior: var(--tab-group-tabs-scroll-behavior);
-    scrollbar-width: none;
+    scroll-behavior: smooth;
   }
 
-  .tab-group__tabs::-webkit-scrollbar {
-    display: none;
+  @media (prefers-reduced-motion: reduce) {
+    .tablist {
+      scroll-behavior: auto;
+    }
   }
 
-  .tab-group__panels {
+  .panels {
     padding: 1rem 0;
   }
 
-  /* placement="top" */
-  .tab-group,
-  :host([placement="top"]) .tab-group {
-    flex-direction: column;
-  }
-
   /* placement="bottom" */
-  :host([placement="bottom"]) .tab-group {
-    flex-direction: column;
-  }
-
-  :host([placement="bottom"]) .tab-group__nav {
+  :host([placement="bottom"]) .tablist {
     order: 1;
   }
 
-  /* placement="start" */
-  :host([placement="start"]) .tab-group {
+  /* placement="start" and placement="end" */
+  :host([placement="start"]) .tab-group,
+  :host([placement="end"]) .tab-group {
     flex-direction: row;
   }
 
-  :host([placement="start"]) .tab-group__tabs {
+  :host([placement="start"]) .tablist,
+  :host([placement="end"]) .tablist {
     flex-direction: column;
     align-items: flex-start;
   }
 
-  :host([placement="start"]) .tab-group__panels {
+  :host([placement="start"]) .panels,
+  :host([placement="end"]) .panels {
     flex: 1;
     padding: 0 1rem;
   }
 
   /* placement="end" */
-  :host([placement="end"]) .tab-group {
-    flex-direction: row;
-  }
-
-  :host([placement="end"]) .tab-group__nav {
+  :host([placement="end"]) .tablist {
     order: 1;
   }
-
-  :host([placement="end"]) .tab-group__tabs {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  :host([placement="end"]) .tab-group__panels {
-    flex: 1;
-    padding: 0 1rem;
-  }
-`,m=document.createElement("template");m.innerHTML=`
-  <style>${w}</style>
+`,y=document.createElement("template");y.innerHTML=`
+  <style>${E}</style>
 
   <div part="base" class="tab-group">
-    <div part="nav" class="tab-group__nav">
-      <button type="button" part="scroll-button scroll-button--start" class="tab-group__scroll-button tab-group__scroll-button--start" aria-label="Scroll tabs towards start">
-        <slot name="scroll-start-icon">
-          <svg part="scroll-button-icon scroll-button-icon--start" aria-hidden="true" width="1em" height="1em" viewBox="0 0 16 16" fill="currentColor">
-            <path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z" />
-          </svg>
-        </slot>
-      </button>
-
-      <div part="tabs" class="tab-group__tabs" role="tablist" tabindex="-1">
-        <slot name="tab"></slot>
-      </div>
-
-      <button type="button" part="scroll-button scroll-button--end" class="tab-group__scroll-button tab-group__scroll-button--end" aria-label="Scroll tabs towards end">
-        <slot name="scroll-end-icon">
-          <svg part="scroll-button-icon scroll-button-icon--end" aria-hidden="true" width="1rem" height="1em" viewBox="0 0 16 16" fill="currentColor">
-            <path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z" />
-          </svg>
-        </slot>
-      </button>
+    <div part="tablist" class="tablist" role="tablist" tabindex="-1">
+      <slot name="tab"></slot>
     </div>
 
-    <div part="panels" class="tab-group__panels">
+    <div part="panels" class="panels">
       <slot name="panel"></slot>
     </div>
   </div>
-`;var f=class extends HTMLElement{#t=null;#s=null;#r=!1;#l=null;constructor(){super();let t=this.shadowRoot;t||(t=this.attachShadow({mode:"open"}),t.appendChild(m.content.cloneNode(!0)))}static get observedAttributes(){return["placement","no-scroll-controls","scroll-start-label","scroll-end-label"]}attributeChangedCallback(t,e,s){t==="placement"&&e!==s&&this.#i(),t==="no-scroll-controls"&&e!==s&&this.#i(),(t==="scroll-start-label"||t==="scroll-end-label")&&e!==s&&this.#g()}get placement(){let t=this.getAttribute("placement");return t==="top"||t==="bottom"||t==="start"||t==="end"?t:"top"}set placement(t){t!=null&&this.setAttribute("placement",t)}get noScrollControls(){return this.hasAttribute("no-scroll-controls")}set noScrollControls(t){this.toggleAttribute("no-scroll-controls",!!t)}get scrollDistance(){let t=Number(this.getAttribute("scroll-distance"));return Math.abs(t)||200}set scrollDistance(t){this.setAttribute("scroll-distance",Math.abs(t).toString()||"200")}get scrollStartLabel(){return this.getAttribute("scroll-start-label")||"Scroll tabs towards start"}set scrollStartLabel(t){t==null?this.removeAttribute("scroll-start-label"):this.setAttribute("scroll-start-label",t)}get scrollEndLabel(){return this.getAttribute("scroll-end-label")||"Scroll tabs towards end"}set scrollEndLabel(t){t==null?this.removeAttribute("scroll-end-label"):this.setAttribute("scroll-end-label",t)}get activation(){return this.getAttribute("activation")==="manual"?"manual":"auto"}set activation(t){this.setAttribute("activation",t||"auto")}get noTabCycling(){return this.hasAttribute("no-tab-cycling")}set noTabCycling(t){this.toggleAttribute("no-tab-cycling",!!t)}connectedCallback(){this.#o("placement"),this.#o("noScrollControls"),this.#o("scrollDistance"),this.#o("scrollStartLabel"),this.#o("scrollEndLabel"),this.#o("activation"),this.#o("noTabCycling");let t=this.shadowRoot?.querySelector("slot[name=tab]")??null,e=this.shadowRoot?.querySelector("slot[name=panel]")??null,s=this.shadowRoot?.querySelector(".tab-group__tabs")??null,l=this.shadowRoot?.querySelector(".tab-group__nav")??null,o=Array.from(this.shadowRoot?.querySelectorAll(".tab-group__scroll-button")||[]);t?.addEventListener("slotchange",this.#c),e?.addEventListener("slotchange",this.#c),s?.addEventListener("click",this.#v),s?.addEventListener("keydown",this.#m),o.forEach(n=>n.addEventListener("click",this.#_)),this.addEventListener("tab-close",this.#y),"ResizeObserver"in window&&(this.#t=new ResizeObserver(n=>{this.#s=window.requestAnimationFrame(()=>{let i=n?.[0]?.target,h=i?.scrollWidth>i?.clientWidth;o.forEach(v=>v.toggleAttribute("hidden",!h)),l?.part.toggle("nav--has-scroll-controls",h),l?.classList.toggle("tab-group__nav--has-scroll-controls",h)})})),this.#u(),this.#i(),this.#g()}disconnectedCallback(){let t=this.shadowRoot?.querySelector("slot[name=tab]")??null,e=this.shadowRoot?.querySelector("slot[name=panel]")??null,s=this.shadowRoot?.querySelector(".tab-group__tabs")??null,l=Array.from(this.shadowRoot?.querySelectorAll(".tab-group__scroll-button")||[]);t?.removeEventListener("slotchange",this.#c),e?.removeEventListener("slotchange",this.#c),s?.removeEventListener("click",this.#v),s?.removeEventListener("keydown",this.#m),l.forEach(o=>o.removeEventListener("click",this.#_)),this.removeEventListener("tab-close",this.#y),this.#n()}#a(){if(!this.#t)return;let t=this.shadowRoot?.querySelector(".tab-group__tabs")??null;t&&(this.#t.unobserve(t),this.#t.observe(t))}#n(){this.#t&&(this.#t.disconnect(),this.#s!==null&&(window.cancelAnimationFrame(this.#s),this.#s=null))}#d(){return window.CSS.supports("selector(:dir(ltr))")?this.matches(":dir(ltr)")?"ltr":"rtl":window.getComputedStyle(this).direction||"ltr"}#u(){this.hidden=this.#e().length===0}#A(){let t=this.#e();this.#u(),t.forEach(e=>{let s=e.nextElementSibling;if(!(s instanceof a)){e.ariaControlsElements=[];return}e.ariaControlsElements=[s],s.ariaLabelledByElements=[e]})}#S(){return Array.from(this.children).filter(t=>t instanceof a)}#e(){return Array.from(this.children).filter(t=>t instanceof r)}#p(t){if(!(t instanceof r)||t.parentElement!==this)return null;let e=t.nextElementSibling;return e instanceof a?e:null}#C(){return this.#e().find(e=>!e.disabled)||null}#E(){let t=this.#e();for(let e=t.length-1;e>=0;e--)if(!t[e].disabled)return t[e];return null}#h(){let t=this.#e(),e=this.activation==="manual"?t.findIndex(l=>l.matches(":focus")):t.findIndex(l=>l.selected),s=e===-1?t.length:e;for(let l=1;l<=t.length;l++){let o=s-l;if(this.noTabCycling&&o<0)return null;let n=t[(o+t.length)%t.length];if(!n.disabled)return n}return null}#b(){let t=this.#e(),e=this.activation==="manual"?t.findIndex(s=>s.matches(":focus")):t.findIndex(s=>s.selected);for(let s=1;s<=t.length;s++){let l=e+s;if(this.noTabCycling&&l>=t.length)return null;let o=t[l%t.length];if(!o.disabled)return o}return null}#x(){let t=this.#e(),e=this.#S();t.forEach(s=>s.selected=!1),e.forEach(s=>s.hidden=!0)}#i(){let t=this.shadowRoot?.querySelector(".tab-group__nav")??null,e=this.shadowRoot?.querySelector(".tab-group__tabs")??null,s=Array.from(this.shadowRoot?.querySelectorAll(".tab-group__scroll-button")||[]),l=this.placement==="start"||this.placement==="end";e?.setAttribute("aria-orientation",l?"vertical":"horizontal"),this.noScrollControls||l?(this.#n(),s.forEach(o=>o.hidden=!0),t?.part.remove("nav--has-scroll-controls"),t?.classList.remove("tab-group__nav--has-scroll-controls")):(this.#a(),s.forEach(o=>o.hidden=!1))}#g(){let t=this.shadowRoot?.querySelector(".tab-group__scroll-button--start")??null,e=this.shadowRoot?.querySelector(".tab-group__scroll-button--end")??null;t?.setAttribute("aria-label",this.scrollStartLabel),e?.setAttribute("aria-label",this.scrollEndLabel)}#L(){let t=this.#e(),e=t.find(l=>l.selected&&!l.disabled)||t.find(l=>!l.disabled)||null,s=this.#l;this.#f(e),this.#r&&this.#w(e,s)}#f(t){this.#x(),t&&(t.selected=!0);let e=this.#p(t);e&&(e.hidden=!1),this.#l=t}#c=t=>{this.#A(),this.#i(),this.#L(),t.currentTarget.name==="tab"&&(this.#r=!0)};#m=t=>{if(!(t.target instanceof r)||t.target.parentElement!==this||t.altKey)return;let e=this.placement,s=e==="top"||e==="bottom"?"horizontal":"vertical",l=this.#d(),o;switch(t.key){case"ArrowLeft":s==="horizontal"&&(o=l==="ltr"?this.#h():this.#b(),o&&(this.activation==="manual"?o.focus():this.selectTab(o)));break;case"ArrowRight":s==="horizontal"&&(o=l==="ltr"?this.#b():this.#h(),o&&(this.activation==="manual"?o.focus():this.selectTab(o)));break;case"ArrowUp":s==="vertical"&&(o=this.#h(),o&&(this.activation==="manual"?o.focus():this.selectTab(o)));break;case"ArrowDown":s==="vertical"&&(o=this.#b(),o&&(this.activation==="manual"?o.focus():this.selectTab(o)));break;case"Home":o=this.#C(),o&&(this.activation==="manual"?o.focus():this.selectTab(o));break;case"End":o=this.#E(),o&&(this.activation==="manual"?o.focus():this.selectTab(o));break;case"Enter":case" ":o=t.target,o&&this.selectTab(o);break;default:return}t.preventDefault()};#v=t=>{let e=t.composedPath().find(s=>s instanceof r);e?.parentElement===this&&this.selectTab(e)};#_=t=>{let e=t.currentTarget,s=this.shadowRoot?.querySelector(".tab-group__tabs")??null;if(!e||!s)return;let l=e.classList.contains("tab-group__scroll-button--start"),o=this.#d()==="ltr",n=l?o?-1:1:o?1:-1,c=s.scrollLeft;s.scrollTo({left:c+n*this.scrollDistance})};#y=t=>{let{tab:e}=t.detail;if(!(e instanceof r)||e.parentElement!==this)return;let s=this.#p(e);e.remove(),s?.remove()};#w(t,e){if(t===e)return;let s=new CustomEvent("tab-change",{bubbles:!0,composed:!0,detail:{currentTab:t,previousTab:e}});this.dispatchEvent(s)}#o(t){let e=this;if(Object.hasOwn(e,t)){let s=e[t];delete e[t],e[t]=s}}selectTabByIndex(t){let s=this.#e()[t];s&&this.selectTab(s)}selectTab(t){if(!t||t.disabled||t.selected||!this.#e().includes(t))return;let e=this.#l;this.#f(t),window.requestAnimationFrame(()=>{t.scrollIntoView({inline:"nearest",block:"nearest"}),t.focus()}),this.#w(t,e)}static define(t={}){let{prefix:e="",registry:s=globalThis.customElements}=t,l=n=>`${e?`${e}-`:""}${n}`,o=(n,c)=>{let i=l(n);s.get(i)||s.define(i,c)};o("tab-trigger",r),o("tab-panel",a),o("tab-group",this)}};export{f as TabGroup};
+`;var g=class extends HTMLElement{#s=!1;#n=null;#l=null;#e=null;#i=null;constructor(){super();let t=this.shadowRoot;t||(t=this.attachShadow({mode:"open"}),t.appendChild(y.content.cloneNode(!0))),this.#n=t.querySelector('slot[name="tab"]'),this.#l=t.querySelector('slot[name="panel"]'),this.#e=t.querySelector('[part~="tablist"]')}static get observedAttributes(){return["placement","tablist-label"]}attributeChangedCallback(t,e,s){e!==s&&(t==="placement"&&this.#m(),t==="tablist-label"&&(s===null?this.#e?.removeAttribute("aria-label"):this.#e?.setAttribute("aria-label",s)))}get placement(){let t=this.getAttribute("placement");return t==="top"||t==="bottom"||t==="start"||t==="end"?t:"top"}set placement(t){t!=null&&this.setAttribute("placement",t)}get activation(){return this.getAttribute("activation")==="manual"?"manual":"auto"}set activation(t){this.setAttribute("activation",t||"auto")}get noTabCycling(){return this.hasAttribute("no-tab-cycling")}set noTabCycling(t){this.toggleAttribute("no-tab-cycling",!!t)}get tablistLabel(){return this.getAttribute("tablist-label")}set tablistLabel(t){t==null?this.removeAttribute("tablist-label"):this.setAttribute("tablist-label",t)}connectedCallback(){this.#r("placement"),this.#r("activation"),this.#r("noTabCycling"),this.#r("tablistLabel"),this.#n?.addEventListener("slotchange",this.#o),this.#l?.addEventListener("slotchange",this.#o),this.#e?.addEventListener("click",this.#y),this.#e?.addEventListener("keydown",this.#g),this.addEventListener("tab-close",this.#v),this.#b(),this.#m()}disconnectedCallback(){this.#n?.removeEventListener("slotchange",this.#o),this.#l?.removeEventListener("slotchange",this.#o),this.#e?.removeEventListener("click",this.#y),this.#e?.removeEventListener("keydown",this.#g),this.removeEventListener("tab-close",this.#v)}#a(){return CSS.supports("selector(:dir(rtl))")?this.matches(":dir(rtl)")?"rtl":"ltr":getComputedStyle(this).direction==="rtl"?"rtl":"ltr"}#b(){this.hidden=this.#t().length===0}#A(){let t=this.#t();this.#b(),t.forEach(e=>{let s=e.nextElementSibling;if(!(s instanceof o)){e.ariaControlsElements=[];return}e.ariaControlsElements=[s],s.ariaLabelledByElements=[e]})}#E(){return Array.from(this.children).filter(t=>t instanceof o)}#t(){return Array.from(this.children).filter(t=>t instanceof a)}#u(t){if(!(t instanceof a)||t.parentElement!==this)return null;let e=t.nextElementSibling;return e instanceof o?e:null}#C(){return this.#t().find(e=>!e.disabled)||null}#w(){let t=this.#t();for(let e=t.length-1;e>=0;e--)if(!t[e].disabled)return t[e];return null}#c(){let t=this.#t(),e=this.#p(),s=e===-1?t.length:e;for(let i=1;i<=t.length;i++){let l=s-i;if(this.noTabCycling&&l<0)return null;let n=t[(l+t.length)%t.length];if(!n.disabled)return n}return null}#h(){let t=this.#t(),e=this.#p();for(let s=1;s<=t.length;s++){let i=e+s;if(this.noTabCycling&&i>=t.length)return null;let l=t[i%t.length];if(!l.disabled)return l}return null}#p(){let t=this.#t();return this.activation==="manual"?t.findIndex(e=>e.matches(":focus")):t.findIndex(e=>e.selected)}#T(){let t=this.#t(),e=this.#E();t.forEach(s=>s.selected=!1),e.forEach(s=>s.hidden=!0)}#m(){let t=this.placement==="start"||this.placement==="end";this.#e?.setAttribute("aria-orientation",t?"vertical":"horizontal")}#f(t){this.#T(),t&&(t.selected=!0);let e=this.#u(t);e&&(e.hidden=!1),this.#i=t}#d(t,{focus:e=!0}={}){e&&t.focus({preventScroll:!0}),requestAnimationFrame(()=>{t.scrollIntoView({inline:"nearest",block:"nearest"})})}#o=t=>{this.#A();let e=this.#t(),s=e.find(n=>n.selected&&!n.disabled)??e.find(n=>!n.disabled)??null,i=this.#i;this.#f(s),this.#s&&this.#x(s,i),t.currentTarget.name==="tab"&&(this.#s=!0)};#g=t=>{if(!(t.target instanceof a)||t.target.parentElement!==this||t.altKey||t.ctrlKey||t.metaKey||t.shiftKey)return;if(t.key==="Enter"||t.key===" "){this.selectTab(t.target),t.preventDefault();return}let e=this.placement,s=e==="top"||e==="bottom"?"horizontal":"vertical";if(s==="horizontal"&&(t.key==="ArrowUp"||t.key==="ArrowDown")||s==="vertical"&&(t.key==="ArrowLeft"||t.key==="ArrowRight"))return;let i;switch(t.key){case"ArrowLeft":i=this.#a()==="ltr"?this.#c():this.#h();break;case"ArrowRight":i=this.#a()==="ltr"?this.#h():this.#c();break;case"ArrowUp":i=this.#c();break;case"ArrowDown":i=this.#h();break;case"Home":i=this.#C();break;case"End":i=this.#w();break;default:return}i&&(this.activation==="manual"?this.#d(i):this.selectTab(i)),t.preventDefault()};#y=t=>{let e=t.composedPath().find(s=>s instanceof a);e?.parentElement===this&&this.selectTab(e)};#v=t=>{let{tab:e}=t.detail;if(!(e instanceof a)||e.parentElement!==this)return;let s=e===this.#i,i=e.matches(":focus"),l=this.#u(e),n=this.#t(),r=n.indexOf(e),c=n.slice(r+1).find(d=>!d.disabled),v=n.slice(0,r).reverse().find(d=>!d.disabled),h=c??v??null;e.remove(),l?.remove(),h&&(s?this.selectTab(h):i&&this.#d(h))};#x(t,e){if(t===e)return;let s=new CustomEvent("tab-change",{bubbles:!0,composed:!0,detail:{currentTab:t,previousTab:e}});this.dispatchEvent(s)}#r(t){let e=this;if(Object.hasOwn(e,t)){let s=e[t];delete e[t],e[t]=s}}selectTab(t,e={}){if(!t||t.disabled||t.selected||!this.#t().includes(t))return;let s=this.#i;this.#f(t),this.#d(t,e),this.#x(t,s)}selectTabByIndex(t,e){let i=this.#t()[t];i&&this.selectTab(i,e)}static define(t={}){let{prefix:e="",registry:s=globalThis.customElements}=t,i=n=>`${e?`${e}-`:""}${n}`,l=(n,r)=>{let c=i(n);s.get(c)||s.define(c,r)};l("tab-trigger",a),l("tab-panel",o),l("tab-group",this)}};export{g as TabGroup};
 //# sourceMappingURL=tab-group.js.map

@@ -1,36 +1,61 @@
 import '../lib/browser-window.js';
 
+document.querySelectorAll('h3[id^="example-"]').forEach((el, index) => {
+  el.insertAdjacentHTML('afterbegin', `<a href="#${el.getAttribute('id')}">#</a> Example ${index + 1} - `);
+});
+
+document.querySelectorAll('.card').forEach(el => {
+  el.insertAdjacentHTML('afterend', `<div class="back-top"><a href="#">↑ Back to top</a></div>`);
+});
+
 const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
 const basePath = isLocal ? '../..' : '..';
 const componentUrl = `${basePath}/dist/tab-group.js`;
 
-const form = document.querySelector('form');
-const tabGroupEl = document.querySelector('tab-group');
-
 const { TabGroup } = await import(componentUrl);
 TabGroup.define();
 
-form.addEventListener('submit', evt => {
-  evt.preventDefault();
+document.querySelectorAll('tab-group').forEach(tabGroup => {
+  const logEvent = evt => console.log(tabGroup.id || 'tab-group', evt.type, evt.detail);
+  tabGroup.addEventListener('tab-change', logEvent);
+  tabGroup.addEventListener('tab-close', logEvent);
 });
 
-form.addEventListener('input', evt => {
-  const field = evt.target;
+// Example: custom navigation
+(function () {
+  const group = document.querySelector('#navigation-tabs');
+  const previousButton = document.querySelector('#previous-tab');
+  const nextButton = document.querySelector('#next-tab');
 
-  if (evt.target.name === 'custom-style') {
-    return tabGroupEl.classList.toggle('custom-style', evt.target.checked);
+  function getTabs() {
+    return [...group.querySelectorAll('tab-trigger:not([disabled])')];
   }
 
-  if (field.type === 'checkbox') {
-    tabGroupEl.toggleAttribute(field.name, field.checked);
-  } else {
-    tabGroupEl.setAttribute(field.name, field.value);
+  function updateNavigation() {
+    const disabled = getTabs().length < 2;
+
+    previousButton.disabled = disabled;
+    nextButton.disabled = disabled;
   }
-});
 
-const handleEvents = evt => {
-  console.log(evt.type, evt.detail);
-};
+  function navigate(direction) {
+    const tabs = getTabs();
+    const index = tabs.findIndex(tab => tab.selected);
 
-tabGroupEl.addEventListener('tab-change', handleEvents);
-tabGroupEl.addEventListener('tab-close', handleEvents);
+    if (tabs.length < 2 || index === -1) {
+      return;
+    }
+
+    const nextIndex = (index + direction + tabs.length) % tabs.length;
+
+    group.selectTab(tabs[nextIndex], { focus: false });
+  }
+
+  previousButton.addEventListener('click', () => navigate(-1));
+  nextButton.addEventListener('click', () => navigate(1));
+
+  group.addEventListener('tab-close', updateNavigation);
+  group.addEventListener('tab-change', updateNavigation);
+
+  updateNavigation();
+})();

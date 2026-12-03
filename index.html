@@ -21,232 +21,470 @@
     <div class="noscript-banner">This demo requires JavaScript to work.</div>
   </noscript>
 
-  <h1>&lt;tab-group&gt;</h1>
+  <main id="top">
+    <h1>&lt;tab-group&gt;</h1>
 
-  <div class="component-description">
-    <p>A custom element for creating accessible, keyboard-navigable tabs and tab panels.</p>
-    <p><a href="https://github.com/georapbox/tab-group" target="_blank" rel="noreferrer noopener">Source code & documentation</a></p>
-  </div>
+    <div class="component-description">
+      <p>A custom element for creating accessible, keyboard-navigable tabs and tab panels.</p>
+      <p><a href="https://github.com/georapbox/tab-group" target="_blank" rel="noreferrer noopener">Source code &amp; documentation</a></p>
+    </div>
 
-  <h2>Demo</h2>
+    <h2>Examples</h2>
 
-  <p>Open your browser's developer console to inspect the events dispatched by the component.</p>
+    <p>
+      <strong>Keyboard navigation:</strong> Use <kbd>Tab</kbd> to focus a tab, then use <kbd>Arrow Left</kbd> and <kbd>Arrow Right</kbd> to navigate between tabs.
+      For vertical placements, use <kbd>Arrow Up</kbd> and <kbd>Arrow Down</kbd>. Press <kbd>Home</kbd> or <kbd>End</kbd> to move to the first or last enabled tab.
+    </p>
 
-  <browser-window url="https://github.com/georapbox/tab-group" icon>
-    <tab-group>
-      <tab-trigger id="tab-1">Tab 1</tab-trigger>
-      <tab-panel>This is the tab panel for <strong>Tab 1</strong>.</tab-panel>
+    <p>Open your browser's developer console to inspect <code>tab-change</code> and <code>tab-close</code> events.</p>
 
-      <tab-trigger id="tab-2">Tab 2</tab-trigger>
-      <tab-panel>This is the tab panel for <strong>Tab 2</strong>.</tab-panel>
+    <details open>
+      <summary>Table of contents</summary>
+      <ol class="table-of-contents">
+        <li><a href="#example-basic">Basic tabs and overflow</a></li>
+        <li><a href="#example-placement">Tab placement</a></li>
+        <li><a href="#example-manual">Manual activation</a></li>
+        <li><a href="#example-closable">Closable tabs</a></li>
+        <li><a href="#example-styling">Custom styling</a></li>
+        <li><a href="#example-navigation">Custom navigation</a></li>
+        <li><a href="#example-rtl">Right-to-left direction</a></li>
+      </ol>
+    </details>
 
-      <tab-trigger id="tab-3">Tab 3</tab-trigger>
-      <tab-panel>This is the tab panel for <strong>Tab 3</strong>.</tab-panel>
+    <h3 id="example-basic">Basic tabs and overflow</h3>
+    <p>Click a tab to select it, or use the arrow keys to navigate. When the tablist overflows, scroll horizontally using the browser's native scrolling behavior.</p>
 
-      <tab-trigger id="tab-4" disabled>Tab 4 (disabled)</tab-trigger>
-      <tab-panel>This is the tab panel for <strong>Tab 4 (disabled)</strong>.</tab-panel>
+    <div class="card">
+      <browser-window url="https://github.com/georapbox/tab-group" icon>
+        <tab-group id="basic-tabs" tablist-label="Basic tabs and overflow example">
+          <tab-trigger>Overview</tab-trigger>
+          <tab-panel tabindex="0">This is the <strong>Overview</strong> panel.</tab-panel>
 
-      <tab-trigger id="tab-5" closable>Tab 5 (closable)</tab-trigger>
-      <tab-panel>This is the tab panel for <strong>Tab 5 (closable)</strong>.</tab-panel>
+          <tab-trigger>Account</tab-trigger>
+          <tab-panel tabindex="0">This is the <strong>Account</strong> panel.</tab-panel>
 
-      <tab-trigger id="tab-6">Tab 6</tab-trigger>
-      <tab-panel>This is the tab panel for <strong>Tab 6</strong>.</tab-panel>
+          <tab-trigger>Security</tab-trigger>
+          <tab-panel tabindex="0">This is the <strong>Security</strong> panel.</tab-panel>
 
-      <tab-trigger id="tab-7">Tab 7</tab-trigger>
-      <tab-panel>This is the tab panel for <strong>Tab 7</strong>.</tab-panel>
+          <tab-trigger>Notifications</tab-trigger>
+          <tab-panel tabindex="0">This is the <strong>Notifications</strong> panel.</tab-panel>
 
-      <tab-trigger id="tab-8" disabled closable>Tab 8 (disabled + closable)</tab-trigger>
-      <tab-panel>This is the tab panel for <strong>Tab 8 (disabled + closable)</strong>.</tab-panel>
+          <tab-trigger>Billing</tab-trigger>
+          <tab-panel tabindex="0">This is the <strong>Billing</strong> panel.</tab-panel>
 
-      <tab-trigger id="tab-9">Tab 9</tab-trigger>
-      <tab-panel>This is the tab panel for <strong>Tab 9</strong>.</tab-panel>
+          <tab-trigger>Activity</tab-trigger>
+          <tab-panel tabindex="0">This is the <strong>Activity</strong> panel.</tab-panel>
 
-      <tab-trigger id="tab-10">Tab 10</tab-trigger>
-      <tab-panel>This is the tab panel for <strong>Tab 10</strong>.</tab-panel>
-    </tab-group>
-  </browser-window>
+          <tab-trigger>Reports</tab-trigger>
+          <tab-panel tabindex="0">This is the <strong>Reports</strong> panel.</tab-panel>
 
-  <p class="nav-instructions">
-    <small><em>Navigate tabs with <kbd>Tab</kbd> and <kbd>Shift</kbd> + <kbd>Tab</kbd> keys or using <kbd>Arrow</kbd> keys.</em></small>
-  </p>
+          <tab-trigger>Integrations</tab-trigger>
+          <tab-panel tabindex="0">This is the <strong>Integrations</strong> panel.</tab-panel>
 
-  <details open>
-    <summary>Customize tab group</summary>
+          <tab-trigger>Preferences</tab-trigger>
+          <tab-panel tabindex="0">This is the <strong>Preferences</strong> panel.</tab-panel>
 
-    <form autocomplete="off">
-      <fieldset style="margin-bottom: 1.25rem;">
-        <legend>Attributes</legend>
-        <div class="form-row">
-          <div class="form-col">
-            <label for="placement">placement</label>
-            <select id="placement" name="placement">
-              <option value="top">top</option>
-              <option value="bottom">bottom</option>
-              <option value="start">start</option>
-              <option value="end">end</option>
-            </select>
-          </div>
-          <div class="form-col">
-            <label for="activation">activation</label>
-            <select id="activation" name="activation">
-              <option value="auto">auto</option>
-              <option value="manual">manual</option>
-            </select>
-          </div>
-          <div class="form-col">
-            <label for="scroll-distance">scroll-distance</label>
-            <input type="number" id="scroll-distance" name="scroll-distance" min="0" value="200">
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-col" style="flex: initial;">
-            <div>
-              <input type="checkbox" id="no-scroll-controls" name="no-scroll-controls">
-              <label for="no-scroll-controls">no-scroll-controls</label>
-            </div>
-          </div>
-          <div class="form-col" style="flex: initial;">
-            <div>
-              <input type="checkbox" id="no-tab-cycling" name="no-tab-cycling">
-              <label for="no-tab-cycling">no-tab-cycling</label>
-            </div>
-          </div>
-        </div>
-      </fieldset>
+          <tab-trigger>Help</tab-trigger>
+          <tab-panel tabindex="0">This is the <strong>Help</strong> panel.</tab-panel>
+        </tab-group>
+      </browser-window>
 
-      <div class="form-row">
-        <div class="form-col">
+      <details>
+        <summary>Code sample</summary>
+<pre><code class="language-html">&lt;tab-group id="basic-tabs" tablist-label="Basic tabs and overflow example"&gt;
+  &lt;tab-trigger&gt;Overview&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;This is the &lt;strong&gt;Overview&lt;/strong&gt; panel.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger&gt;Account&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;This is the &lt;strong&gt;Account&lt;/strong&gt; panel.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger&gt;Security&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;This is the &lt;strong&gt;Security&lt;/strong&gt; panel.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger&gt;Notifications&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;This is the &lt;strong&gt;Notifications&lt;/strong&gt; panel.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger&gt;Billing&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;This is the &lt;strong&gt;Billing&lt;/strong&gt; panel.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger&gt;Activity&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;This is the &lt;strong&gt;Activity&lt;/strong&gt; panel.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger&gt;Reports&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;This is the &lt;strong&gt;Reports&lt;/strong&gt; panel.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger&gt;Integrations&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;This is the &lt;strong&gt;Integrations&lt;/strong&gt; panel.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger&gt;Preferences&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;This is the &lt;strong&gt;Preferences&lt;/strong&gt; panel.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger&gt;Help&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;This is the &lt;strong&gt;Help&lt;/strong&gt; panel.&lt;/tab-panel&gt;
+&lt;/tab-group&gt;</code></pre>
+      </details>
+    </div>
+
+    <h3 id="example-placement">Tab placement</h3>
+    <p>Tabs can be positioned above, below, to the left, or to the right of their panels using the <code>placement</code> attribute.</p>
+
+    <div class="card">
+      <browser-window url="https://github.com/georapbox/tab-group" icon>
+        <div class="placement-grid">
           <div>
-            <input type="checkbox" id="custom-style" name="custom-style">
-            <label for="custom-style">Apply custom styling</label>
-          </div>
-        </div>
-      </div>
+            <h4>Top</h4>
+            <tab-group placement="top" tablist-label="Top placement example">
+              <tab-trigger>Overview</tab-trigger>
+              <tab-panel tabindex="0">Overview panel.</tab-panel>
 
-      <div class="form-row">
-        Directionality:
-        <div style="display: flex; column-gap: 0.5rem; flex-wrap: wrap;">
-          <div>
-            <input type="radio" id="ltr" name="dir" value="ltr" checked>
-            <label for="ltr">left to right (ltr)</label><br />
+              <tab-trigger>Settings</tab-trigger>
+              <tab-panel tabindex="0">Settings panel.</tab-panel>
+            </tab-group>
           </div>
           <div>
-            <input type="radio" id="rtl" name="dir" value="rtl">
-            <label for="rtl">right to left (rtl)</label><br />
+            <h4>Bottom</h4>
+            <tab-group placement="bottom" tablist-label="Bottom placement example">
+              <tab-trigger>Overview</tab-trigger>
+              <tab-panel tabindex="0">Overview panel.</tab-panel>
+
+              <tab-trigger>Settings</tab-trigger>
+              <tab-panel tabindex="0">Settings panel.</tab-panel>
+            </tab-group>
+          </div>
+          <div>
+            <h4>Start</h4>
+            <tab-group placement="start" tablist-label="Start placement example">
+              <tab-trigger>Overview</tab-trigger>
+              <tab-panel tabindex="0">Overview panel.</tab-panel>
+
+              <tab-trigger>Settings</tab-trigger>
+              <tab-panel tabindex="0">Settings panel.</tab-panel>
+            </tab-group>
+          </div>
+          <div>
+            <h4>End</h4>
+            <tab-group placement="end" tablist-label="End placement example">
+              <tab-trigger>Overview</tab-trigger>
+              <tab-panel tabindex="0">Overview panel.</tab-panel>
+
+              <tab-trigger>Settings</tab-trigger>
+              <tab-panel tabindex="0">Settings panel.</tab-panel>
+            </tab-group>
           </div>
         </div>
-      </div>
-    </form>
-  </details>
+      </browser-window>
 
-  <details class="source-code">
-    <summary>Source code</summary>
+      <details>
+        <summary>Code sample</summary>
+<pre><code class="language-html">&lt;tab-group placement="top" tablist-label="Top placement example"&gt;
+  &lt;tab-trigger&gt;Overview&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;Overview panel.&lt;/tab-panel&gt;
 
-    <h4>HTML</h4>
-<pre><code>&lt;tab-group&gt;
-  &lt;tab-trigger id="tab-1"&gt;Tab 1&lt;/tab-trigger&gt;
-  &lt;tab-panel&gt;This is the tab panel for &lt;strong&gt;Tab 1&lt;/strong&gt;.&lt;/tab-panel&gt;
+  &lt;tab-trigger&gt;Settings&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;Settings panel.&lt;/tab-panel&gt;
+&lt;/tab-group&gt;
 
-  &lt;tab-trigger id="tab-2"&gt;Tab 2&lt;/tab-trigger&gt;
-  &lt;tab-panel&gt;This is the tab panel for &lt;strong&gt;Tab 2&lt;/strong&gt;.&lt;/tab-panel&gt;
+&lt;tab-group placement="bottom" tablist-label="Bottom placement example"&gt;
+  &lt;tab-trigger&gt;Overview&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;Overview panel.&lt;/tab-panel&gt;
 
-  &lt;tab-trigger id="tab-3"&gt;Tab 3&lt;/tab-trigger&gt;
-  &lt;tab-panel&gt;This is the tab panel for &lt;strong&gt;Tab 3&lt;/strong&gt;.&lt;/tab-panel&gt;
+  &lt;tab-trigger&gt;Settings&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;Settings panel.&lt;/tab-panel&gt;
+&lt;/tab-group&gt;
 
-  &lt;tab-trigger id="tab-4" disabled&gt;Tab 4 (disabled)&lt;/tab-trigger&gt;
-  &lt;tab-panel&gt;This is the tab panel for &lt;strong&gt;Tab 4 (disabled)&lt;/strong&gt;.&lt;/tab-panel&gt;
+&lt;tab-group placement="start" tablist-label="Start placement example"&gt;
+  &lt;tab-trigger&gt;Overview&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;Overview panel.&lt;/tab-panel&gt;
 
-  &lt;tab-trigger id="tab-5" closable&gt;Tab 5 (closable)&lt;/tab-trigger&gt;
-  &lt;tab-panel&gt;This is the tab panel for &lt;strong&gt;Tab 5 (closable)&lt;/strong&gt;.&lt;/tab-panel&gt;
+  &lt;tab-trigger&gt;Settings&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;Settings panel.&lt;/tab-panel&gt;
+&lt;/tab-group&gt;
 
-  &lt;tab-trigger id="tab-6"&gt;Tab 6&lt;/tab-trigger&gt;
-  &lt;tab-panel&gt;This is the tab panel for &lt;strong&gt;Tab 6&lt;/strong&gt;.&lt;/tab-panel&gt;
+&lt;tab-group placement="end" tablist-label="End placement example"&gt;
+  &lt;tab-trigger&gt;Overview&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;Overview panel.&lt;/tab-panel&gt;
 
-  &lt;tab-trigger id="tab-7"&gt;Tab 7&lt;/tab-trigger&gt;
-  &lt;tab-panel&gt;This is the tab panel for &lt;strong&gt;Tab 7&lt;/strong&gt;.&lt;/tab-panel&gt;
+  &lt;tab-trigger&gt;Settings&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;Settings panel.&lt;/tab-panel&gt;
+&lt;/tab-group&gt;</code></pre>
+      </details>
+    </div>
 
-  &lt;tab-trigger id="tab-8" disabled closable&gt;Tab 8 (disabled + closable)&lt;/tab-trigger&gt;
-  &lt;tab-panel&gt;This is the tab panel for &lt;strong&gt;Tab 8 (disabled + closable)&lt;/strong&gt;.&lt;/tab-panel&gt;
+    <h3 id="example-manual">Manual activation</h3>
+    <p>With <code>activation="manual"</code>, arrow keys move focus without changing the selected tab. Press <kbd>Enter</kbd> or <kbd>Space</kbd> to select it. Here, <code>no-tab-cycling</code> also prevents wrapping at either end.</p>
 
-  &lt;tab-trigger id="tab-9"&gt;Tab 9&lt;/tab-trigger&gt;
-  &lt;tab-panel&gt;This is the tab panel for &lt;strong&gt;Tab 9&lt;/strong&gt;.&lt;/tab-panel&gt;
+    <div class="card">
+      <browser-window url="https://github.com/georapbox/tab-group" icon>
+        <tab-group id="manual-tabs" activation="manual" no-tab-cycling tablist-label="Manual activation example">
+          <tab-trigger>Overview</tab-trigger>
+          <tab-panel tabindex="0">Overview panel.</tab-panel>
 
-  &lt;tab-trigger id="tab-10"&gt;Tab 10&lt;/tab-trigger&gt;
-  &lt;tab-panel&gt;This is the tab panel for &lt;strong&gt;Tab 10&lt;/strong&gt;.&lt;/tab-panel&gt;
+          <tab-trigger>Settings</tab-trigger>
+          <tab-panel tabindex="0">Settings panel.</tab-panel>
+
+          <tab-trigger>History</tab-trigger>
+          <tab-panel tabindex="0">History panel.</tab-panel>
+        </tab-group>
+      </browser-window>
+
+      <details>
+        <summary>Code sample</summary>
+<pre><code class="language-html">&lt;tab-group id="manual-tabs" activation="manual" no-tab-cycling tablist-label="Manual activation example"&gt;
+  &lt;tab-trigger&gt;Overview&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;Overview panel.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger&gt;Settings&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;Settings panel.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger&gt;History&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;History panel.&lt;/tab-panel&gt;
+&lt;/tab-group&gt;</code></pre>
+      </details>
+    </div>
+
+    <h3 id="example-closable">Closable tabs</h3>
+    <p>
+      Tabs with the <code>closable</code> attribute have a close control and support the <kbd>Delete</kbd> key.
+      The <code>close-icon</code> slot allows a custom decorative icon.
+      A disabled tab cannot be selected or closed, even when <code>closable</code> is present.
+    </p>
+
+    <div class="card">
+      <browser-window url="https://github.com/georapbox/tab-group" icon>
+        <tab-group id="closable-tabs" tablist-label="Closable tabs example">
+          <tab-trigger>Overview</tab-trigger>
+          <tab-panel tabindex="0">Overview panel.</tab-panel>
+
+          <tab-trigger closable>Notes</tab-trigger>
+          <tab-panel tabindex="0">Notes panel.</tab-panel>
+
+          <tab-trigger closable>Custom icon <span slot="close-icon" aria-hidden="true" style="line-height: 1;">×</span></tab-trigger>
+          <tab-panel tabindex="0">Custom icon panel.</tab-panel>
+
+          <tab-trigger disabled closable>Locked (disabled + closable)</tab-trigger>
+          <tab-panel tabindex="0">Locked panel.</tab-panel>
+        </tab-group>
+      </browser-window>
+
+      <details>
+        <summary>Code sample</summary>
+<pre><code class="language-html">&lt;tab-group id="closable-tabs" tablist-label="Closable tabs example"&gt;
+  &lt;tab-trigger&gt;Overview&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;Overview panel.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger closable&gt;Notes&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;Notes panel.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger closable&gt;Custom icon &lt;span slot="close-icon" aria-hidden="true"&gt;×&lt;/span&gt;&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;Custom icon panel.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger disabled closable&gt;Locked (disabled + closable)&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;Locked panel.&lt;/tab-panel&gt;
+&lt;/tab-group&gt;</code></pre>
+      </details>
+    </div>
+
+    <h3 id="example-styling">Custom styling</h3>
+    <p>Customize the component's appearance using standard CSS and exposed CSS Parts, without changing its behavior.</p>
+
+    <div class="card">
+      <browser-window url="https://github.com/georapbox/tab-group" icon>
+        <tab-group id="styled-tabs" class="custom-style" tablist-label="Custom styled tabs example">
+          <tab-trigger>Overview</tab-trigger>
+          <tab-panel tabindex="0">Overview panel.</tab-panel>
+
+          <tab-trigger>Settings</tab-trigger>
+          <tab-panel tabindex="0">Settings panel.</tab-panel>
+
+          <tab-trigger>History</tab-trigger>
+          <tab-panel tabindex="0">History panel.</tab-panel>
+        </tab-group>
+      </browser-window>
+
+      <details>
+        <summary>Code sample</summary>
+        <h4>HTML</h4>
+<pre><code class="language-html">&lt;tab-group id="styled-tabs" class="custom-style" tablist-label="Custom styled tabs example"&gt;
+  &lt;tab-trigger&gt;Overview&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;Overview panel.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger&gt;Settings&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;Settings panel.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger&gt;History&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;History panel.&lt;/tab-panel&gt;
 &lt;/tab-group&gt;</code></pre>
 
-  <h4>CSS</h4>
-  <p>This is some custom styling applied to the components when you check the <a href="#custom-style"><em>Custom styling</em></a> checkbox from the form above.</p>
-
-<pre><code>tab-group {
-  --tab-group-selected-tab-color: var(--background-body);
-  --tab-group-selected-tab-background-color: #005fcc;
-  --tab-group-border-color: var(--border);
-  --tab-group-bg-color: #ffffff;
-  --tab-group-scroll-button-inline-offset: 0.25rem;
-
-  border: 1px solid var(--tab-group-border-color);
+        <h4>CSS</h4>
+<pre><code class="language-css">tab-group.custom-style {
+  color-scheme: light dark;
+  border: 1px solid light-dark(#dbdbdb, #494c50);
   border-radius: 0.25rem;
-  background-color: var(--tab-group-bg-color);
+  background-color: light-dark(#ffffff, #202125);
   overflow: hidden;
-}
 
-tab-group::part(scroll-button) {
-  border-radius: 0.25rem;
-}
-
-tab-group::part(tabs) {
-  padding: 0.5rem;
-}
-
-tab-group::part(panels) {
-  padding: 1rem;
-  border-width: 1px 0 0 0;
-  border-style: solid;
-  border-color: var(--tab-group-border-color);
-}
-
-tab-group[placement="bottom"]::part(panels) {
-  border-width: 0 0 1px 0;
-}
-
-tab-group[placement="start"]::part(panels) {
-  border-width: 0 0 0 1px;
-}
-
-tab-group[placement="end"]::part(panels) {
-  border-width: 0 1px 0 0;
-}
-
-tab-group tab-trigger::part(base) {
-  border-radius: 0.25rem;
-}
-
-tab-group[placement="top"] tab-trigger,
-tab-group[placement="bottom"] tab-trigger {
-  margin: 0 0.25rem;
-}
-
-tab-group[placement="start"] tab-trigger,
-tab-group[placement="end"] tab-trigger {
-  margin: 0.25rem 0;
-}
-
-tab-group tab-trigger[selected]::part(close-tab) {
-  color: var(--tab-group-selected-tab-color);
-}
-
-@media (prefers-color-scheme: dark) {
-  tab-group {
-    --tab-group-selected-tab-background-color: #99c8ff;
-    --tab-group-bg-color: #202125;
-    --tab-group-border-color: #494c50;
+  &::part(tablist) {
+    padding: 0.5rem;
   }
-}
-</code></pre>
-  </details>
 
-  <h2>License</h2>
-  <p>Licensed under the <a href="https://github.com/georapbox/tab-group/blob/main/LICENSE" target="_blank" rel="noreferrer noopener">The MIT License (MIT)</a></p>
+  &::part(panels) {
+    padding: 1rem;
+    border-top: 1px solid light-dark(#dbdbdb, #494c50);
+  }
+
+  tab-trigger {
+    &:focus-visible {
+      outline-color: light-dark(#d7d7d7, #ffffff);
+    }
+
+    &[selected] {
+      color: light-dark(#ffffff, #202125);
+      background-color: light-dark(#005fcc, #99c8ff);
+      border-radius: 0.25rem;
+
+      &::part(label) {
+        text-decoration: none;
+      }
+    }
+  }
+}</code></pre>
+      </details>
+    </div>
+
+    <h3 id="example-navigation">Custom navigation</h3>
+
+      <p>
+        Use external Previous and Next buttons to navigate between tabs
+        using the <code>selectTab()</code> method. Navigation wraps around
+        and automatically skips disabled or removed tabs.
+      </p>
+
+      <div class="card">
+        <browser-window url="https://github.com/georapbox/tab-group" icon>
+          <div class="tab-navigation">
+            <button type="button" id="previous-tab" aria-label="Previous tab">←</button>
+            <button type="button" id="next-tab" aria-label="Next tab">→</button>
+          </div>
+
+          <tab-group id="navigation-tabs" tablist-label="Custom navigation example">
+            <tab-trigger>Overview</tab-trigger>
+            <tab-panel tabindex="0">Overview panel.</tab-panel>
+
+            <tab-trigger closable>Settings</tab-trigger>
+            <tab-panel tabindex="0">Settings panel.</tab-panel>
+
+            <tab-trigger disabled>Reports</tab-trigger>
+            <tab-panel tabindex="0">Reports panel.</tab-panel>
+
+            <tab-trigger closable>Notifications</tab-trigger>
+            <tab-panel tabindex="0">Notifications panel.</tab-panel>
+
+            <tab-trigger>Security</tab-trigger>
+            <tab-panel tabindex="0">Security panel.</tab-panel>
+          </tab-group>
+        </browser-window>
+
+        <details>
+          <summary>Code sample</summary>
+<pre><code class="language-html">&lt;div class="tab-navigation"&gt;
+  &lt;button type="button" id="previous-tab" aria-label="Previous tab"&gt;←&lt;/button&gt;
+  &lt;button type="button" id="next-tab" aria-label="Next tab"&gt;→&lt;/button&gt;
+&lt;/div&gt;
+
+&lt;tab-group id="navigation-tabs" tablist-label="Custom navigation example"&gt;
+  &lt;tab-trigger&gt;Overview&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;Overview panel.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger closable&gt;Settings&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;Settings panel.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger disabled&gt;Reports&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;Reports panel.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger closable&gt;Notifications&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;Notifications panel.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger&gt;Security&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;Security panel.&lt;/tab-panel&gt;
+&lt;/tab-group&gt;
+
+&lt;script&gt;
+  const group = document.querySelector('#navigation-tabs');
+  const previousButton = document.querySelector('#previous-tab');
+  const nextButton = document.querySelector('#next-tab');
+
+  function getTabs() {
+    return [...group.querySelectorAll('tab-trigger:not([disabled])')];
+  }
+
+  function updateNavigation() {
+    const disabled = getTabs().length &lt; 2;
+
+    previousButton.disabled = disabled;
+    nextButton.disabled = disabled;
+  }
+
+  function navigate(direction) {
+    const tabs = getTabs();
+    const index = tabs.findIndex(tab =&gt; tab.selected);
+
+    if (tabs.length &lt; 2 || index === -1) {
+      return;
+    }
+
+    const nextIndex = (index + direction + tabs.length) % tabs.length;
+
+    group.selectTab(tabs[nextIndex], { focus: false });
+  }
+
+  previousButton.addEventListener('click', () =&gt; navigate(-1));
+  nextButton.addEventListener('click', () =&gt; navigate(1));
+
+  group.addEventListener('tab-close', () =&gt; queueMicrotask(updateNavigation));
+  group.addEventListener('tab-change', updateNavigation);
+
+  updateNavigation();
+&lt;/script&gt;</code></pre>
+        </details>
+      </div>
+
+      <h3 id="example-rtl">Right-to-left direction</h3>
+      <p>
+        The component supports right-to-left layouts using the <code>dir="rtl"</code> attribute. In horizontal layouts,
+        the arrow key navigation is reversed to follow the text direction.
+      </p>
+
+      <div class="card">
+        <browser-window url="https://github.com/georapbox/tab-group" icon>
+          <tab-group dir="rtl" lang="ar" tablist-label="أقسام الحساب">
+            <tab-trigger>نظرة عامة</tab-trigger>
+            <tab-panel tabindex="0">محتوى نظرة عامة.</tab-panel>
+
+            <tab-trigger>الإعدادات</tab-trigger>
+            <tab-panel tabindex="0">محتوى الإعدادات.</tab-panel>
+
+            <tab-trigger>الأمان</tab-trigger>
+            <tab-panel tabindex="0">محتوى الأمان.</tab-panel>
+          </tab-group>
+        </browser-window>
+
+        <details>
+          <summary>Code sample</summary>
+<pre><code class="language-html">&lt;tab-group dir="rtl" lang="ar" tablist-label="أقسام الحساب"&gt;
+  &lt;tab-trigger&gt;نظرة عامة&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;محتوى نظرة عامة.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger&gt;الإعدادات&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;محتوى الإعدادات.&lt;/tab-panel&gt;
+
+  &lt;tab-trigger&gt;الأمان&lt;/tab-trigger&gt;
+  &lt;tab-panel tabindex="0"&gt;محتوى الأمان.&lt;/tab-panel&gt;
+&lt;/tab-group&gt;</code></pre>
+        </details>
+      </div>
+
+    <h2>License</h2>
+    <p>Licensed under the <a href="https://github.com/georapbox/tab-group/blob/main/LICENSE" target="_blank" rel="noreferrer noopener">The MIT License (MIT)</a></p>
+  </main>
 </body>
 </html>
