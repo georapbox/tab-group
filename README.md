@@ -84,16 +84,16 @@ Every `<tab-trigger>` should be immediately followed by its associated `<tab-pan
 ```html
 <tab-group tablist-label="Example tabs">
   <tab-trigger>Tab 1</tab-trigger>
-  <tab-panel>Panel 1</tab-panel>
+  <tab-panel tabindex="0">Panel 1</tab-panel>
 
   <tab-trigger>Tab 2</tab-trigger>
-  <tab-panel>Panel 2</tab-panel>
+  <tab-panel tabindex="0">Panel 2</tab-panel>
 
   <tab-trigger disabled>Tab 3 (disabled)</tab-trigger>
-  <tab-panel>Panel 3</tab-panel>
+  <tab-panel tabindex="0">Panel 3</tab-panel>
 
   <tab-trigger closable>Tab 4 (closable)</tab-trigger>
-  <tab-panel>Panel 4</tab-panel>
+  <tab-panel tabindex="0">Panel 4</tab-panel>
 </tab-group>
 ```
 
@@ -303,7 +303,7 @@ Panels are initially hidden until the group determines which tab should be selec
 
 #### Keyboard accessibility
 
-Tab panels are not focusable by default. When a panel contains no focusable content, set `tabindex="0"` to make it accessible through keyboard navigation.
+Tab panels are not focusable by default. When a panel has no focusable content, or its first meaningful content is not focusable, set `tabindex="0"` to include the panel in the keyboard tab sequence.
 
 ```html
 <tab-panel tabindex="0">
@@ -311,7 +311,9 @@ Tab panels are not focusable by default. When a panel contains no focusable cont
 </tab-panel>
 ```
 
-When a panel begins with focusable content, such as a button or input, `tabindex` can be omitted so keyboard users can navigate directly to that content without an additional Tab press.
+When a panel begins with focusable content, such as a button or link, `tabindex` can be omitted so keyboard users can navigate directly to that element.
+
+For consistency, if any panel in a tab set requires `tabindex="0"`, it is recommended to make all panels in that set focusable.
 
 #### Slot
 

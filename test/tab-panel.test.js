@@ -9,6 +9,7 @@ describe('tab-panel', () => {
   });
 
   describe('slots', () => {
+    // Slot definition
     it('should have default/unnamed slot', async () => {
       const el = await fixture(html`<tab-panel></tab-panel>`);
       const slot = el.shadowRoot.querySelector('slot:not([name])');
@@ -16,6 +17,7 @@ describe('tab-panel', () => {
       expect(slot).to.exist;
     });
 
+    // Slotted content
     it('should add a panel text to the default/unnamed slot', async () => {
       const el = await fixture(html`<tab-panel></tab-panel>`);
       const slot = el.shadowRoot.querySelector('slot:not([name])');
