@@ -43,8 +43,8 @@ The static `define()` method accepts an optional configuration object:
 
 | Option | Type | Default | Description |
 | ------ | ---- | ------- | ----------- |
-| `prefix` | string | `""` | Prefix to prepend to all three custom element names. |
-| `registry` | CustomElementRegistry | `globalThis.customElements` | The registry in which to define the elements. |
+| `prefix` | `string` | `""` | Prefix to prepend to all three custom element names. |
+| `registry` | `CustomElementRegistry` | `globalThis.customElements` | The registry in which to define the elements. |
 
 Alternatively, to register the elements with a custom tag name prefix:
 
@@ -109,6 +109,28 @@ The component automatically:
 > [!TIP]
 > **JavaScript availability:** The components require JavaScript to initialize. Before they are defined, their content remains in the DOM, but tab functionality and Shadow DOM styling are unavailable. Consumers can use the `:not(:defined)` CSS selector to control how the components appear before initialization or when JavaScript is unavailable.
 
+## Keyboard navigation
+
+The component supports keyboard navigation following the [WAI-ARIA Tabs Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/).
+
+| Key | Behavior |
+| --- | -------- |
+| `Tab` | Moves focus into or out of the tablist. When entering, focus moves to the selected tab. |
+| `Arrow Left` / `Arrow Right` | Navigates between enabled tabs when `placement` is `top` or `bottom`. Direction is reversed in RTL layouts. |
+| `Arrow Up` / `Arrow Down` | Navigates between enabled tabs when `placement` is `start` or `end`. |
+| `Home` | Moves focus to the first enabled tab, regardless of placement. |
+| `End` | Moves focus to the last enabled tab, regardless of placement. |
+| `Enter` / `Space` | Selects the focused tab. |
+| `Delete` | Closes the focused tab and its associated panel when the tab has the `closable` attribute. |
+
+### Activation modes
+
+By default, `activation="auto"` selects a tab automatically as focus moves between tabs.
+
+With `activation="manual"`, keyboard navigation moves focus without changing the selection. Press `Enter` or `Space` to select the focused tab.
+
+Arrow key navigation wraps between the first and last enabled tabs by default. Set `no-tab-cycling` to disable this behavior.
+
 ## Styling
 
 The components are intentionally minimally styled, providing only the essential layout, spacing, and visual indicators needed for a functional and accessible tab interface. They do not impose specific colors, backgrounds, borders, or other decorative styles, allowing them to blend naturally into any application.
@@ -123,19 +145,21 @@ See the [API](#api) below for the available CSS Parts, or visit the [demo][demo]
 
 The container element responsible for tab selection, keyboard navigation, and managing the relationship between tabs and their panels.
 
-#### Properties and attributes
+#### Properties / Attributes
 
-| Property | Attribute | Type | Default | Reflects | Description |
-| --- | --- | --- | --- | --- | --- |
-| `placement` | `placement` | `'top' \| 'bottom' \| 'start' \| 'end'` | `'top'` | Yes | Controls the placement of the tabs relative to their panels. Placement is handled through CSS, so custom styling should account for the supported placements. |
-| `activation` | `activation` | `'auto' \| 'manual'` | `'auto'` | Yes | Controls how tabs are selected during keyboard navigation. In automatic mode, moving focus selects the tab. In manual mode, tabs receive focus without being selected until `Enter` or `Space` is pressed. |
-| `noTabCycling` | `no-tab-cycling` | `boolean` | `false` | Yes | Prevents keyboard navigation from wrapping between the first and last tabs. |
-| `tablistLabel` | `tablist-label` | `string \| null` | `null` | Yes | Provides an accessible name for the tablist. |
+All properties reflect their corresponding HTML attributes. When only one name is listed, the property and attribute share the same name.
+
+| Property / Attribute | Type | Default | Description |
+| -------------------- | ---- | ------- | ----------- |
+| `placement` | `'top' \| 'bottom' \| 'start' \| 'end'` | `'top'` | Controls the placement of the tabs relative to their panels. Placement is handled through CSS, so custom styling should account for the supported placements. |
+| `activation` | `'auto' \| 'manual'` | `'auto'` | Controls how tabs are selected during keyboard navigation. In automatic mode, moving focus selects the tab. In manual mode, tabs receive focus without being selected until `Enter` or `Space` is pressed. |
+| `noTabCycling`<br>`no-tab-cycling` | `boolean` | `false` | Prevents keyboard navigation from wrapping between the first and last tabs. |
+| `tablistLabel`<br>`tablist-label` | `string \| null` | `null` | Provides an accessible name for the tablist. |
 
 #### Methods
 
 | Name | Type | Description | Arguments |
-| --- | --- | --- | --- |
+| ---- | ---- | ----------- | --------- |
 | `define` | Static | Registers the tab group, trigger, and panel custom elements in the specified registry, unless already defined. | `options?: { prefix?: string, registry?: CustomElementRegistry }` |
 | `selectTab` | Instance | Selects the given tab. Does nothing if the tab is disabled, already selected, or does not belong to the group. By default, focuses the selected tab; this can be disabled using the `focus` option. | `tab: HTMLElement, options?: { focus?: boolean }` |
 | `selectTabByIndex` | Instance | Selects the tab at the specified zero-based index. Does nothing if the index does not identify a selectable tab. By default, focuses the selected tab; this can be disabled using the `focus` option. | `index: number, options?: { focus?: boolean }` |
@@ -164,9 +188,9 @@ group.selectTabByIndex(1);
 
 #### Events
 
-| Name | Type | Description | Event Detail |
-| --- | --- | --- | --- |
-| `tab-change` | CustomEvent | Dispatched when the selected tab changes, except during initial rendering. | `{currentTab: HTMLElement \| null, previousTab: HTMLElement \| null}` |
+| Name | Type | Description | Event detail |
+| ---- | ---- | ----------- | ------------ |
+| `tab-change` | `CustomEvent` | Dispatched when the selected tab changes, except during initial rendering. | `{ currentTab: HTMLElement \| null, previousTab: HTMLElement \| null }` |
 
 The `tab-change` event is dispatched after the selection has been updated. It can also be triggered when a selected tab is removed and another tab becomes selected.
 
@@ -184,14 +208,14 @@ group.addEventListener('tab-change', event => {
 #### Slots
 
 | Name | Description |
-| --- | --- |
+| ---- | ----------- |
 | `tab` | Contains the `<tab-trigger>` elements. The slot attribute is assigned automatically by each trigger. |
 | `panel` | Contains the `<tab-panel>` elements. The slot attribute is assigned automatically by each panel. |
 
 #### CSS Parts
 
 | Name | Description |
-| --- | --- |
+| ---- | ----------- |
 | `base` | The tab group's base wrapper. |
 | `tablist` | The container holding the tabs. |
 | `panels` | The container holding the tab panels. |
@@ -200,13 +224,15 @@ group.addEventListener('tab-change', event => {
 
 Represents an individual tab used to select and display its associated `<tab-panel>`.
 
-#### Properties and attributes
+#### Properties / Attributes
 
-| Property | Attribute | Type | Default | Reflects | Description |
-| -------- | --------- | ---- | ------- | -------- | ----------- |
-| `selected` | `selected` | `boolean` | `false` | Yes | Indicates whether the tab is selected. Only one tab is selected at a time. If multiple tabs are initially marked as selected, the first non-disabled selected tab is used. |
-| `disabled` | `disabled` | `boolean` | `false` | Yes | Prevents the tab from being selected or closed. |
-| `closable` | `closable` | `boolean` | `false` | Yes | Adds a close control and allows the tab and its associated panel to be removed using the Delete key. Has no effect when the tab is disabled. |
+All properties reflect their corresponding HTML attributes. When only one name is listed, the property and attribute share the same name.
+
+| Property / Attribute | Type | Default | Description |
+| -------------------- | ---- | ------- | ----------- |
+| `selected` | `boolean` | `false` | Indicates whether the tab is selected. Only one tab is selected at a time. If multiple tabs are initially marked as selected, the first non-disabled selected tab is used. |
+| `disabled` | `boolean` | `false` | Prevents the tab from being selected or closed. |
+| `closable` | `boolean` | `false` | Adds a close control and allows the tab and its associated panel to be removed using the Delete key. Has no effect when the tab is disabled. |
 
 The `selected` property should generally be set only during initial rendering. To change selection programmatically after initialization, use the `<tab-group>` methods.
 
@@ -216,9 +242,9 @@ If a selected tab is disabled after initialization, the group does not automatic
 
 #### Events
 
-| Name | Type | Description | Event Detail |
-| --- | --- | --- | --- |
-| `tab-close` | CustomEvent | Dispatched when the close control is clicked or the Delete key is pressed on a closable tab. | `{tab: HTMLElement}` |
+| Name | Type | Description | Event detail |
+| ---- | ---- | ----------- | ------------ |
+| `tab-close` | `CustomEvent` | Dispatched when the close control is clicked or the Delete key is pressed on a closable tab. | `{ tab: HTMLElement }` |
 
 The `tab-close` event bubbles and is composed, so it can also be listened for on the parent `<tab-group>`.
 
@@ -239,7 +265,7 @@ A `tab-change` event is dispatched whenever closing a tab changes the selection.
 #### Slot
 
 | Name | Description |
-| --- | --- |
+| ---- | ----------- |
 | (default) | The visible content of the tab. |
 | `close-icon` | Custom icon for the close control. |
 
@@ -258,7 +284,7 @@ Each `<tab-trigger>` is automatically assigned to the `tab` slot of its parent `
 #### CSS Parts
 
 | Name | Description |
-| --- | --- |
+| ---- | ----------- |
 | `base` | The tab's base wrapper. |
 | `label` | The tab's label wrapper. |
 | `close` | The close control, when the tab is closable. |
@@ -290,7 +316,7 @@ When a panel begins with focusable content, such as a button or input, `tabindex
 #### Slot
 
 | Name | Description |
-| --- | --- |
+| ---- | ----------- |
 | (default) | The content displayed inside the tab panel. |
 
 Each `<tab-panel>` is automatically assigned to the `panel` slot of its parent `<tab-group>`.
@@ -298,7 +324,7 @@ Each `<tab-panel>` is automatically assigned to the `panel` slot of its parent `
 #### CSS Parts
 
 | Name | Description |
-| --- | --- |
+| ---- | ----------- |
 | `base` | The tab panel's base wrapper. |
 
 ## Changelog
