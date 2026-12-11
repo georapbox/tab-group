@@ -19,7 +19,7 @@ npm install @georapbox/tab-group
 
 ## Registration
 
-The package exports the `TabGroup` class without registering the custom elements by default.
+The package exports the `TabGroup`, `TabTrigger`, and `TabPanel` classes without registering the custom elements by default.
 
 ### Manual registration
 
@@ -161,7 +161,7 @@ All properties reflect their corresponding HTML attributes. When only one name i
 | Name | Type | Description | Arguments |
 | ---- | ---- | ----------- | --------- |
 | `define` | Static | Registers the tab group, trigger, and panel custom elements in the specified registry, unless already defined. | `options?: { prefix?: string, registry?: CustomElementRegistry }` |
-| `selectTab` | Instance | Selects the given tab. Does nothing if the tab is disabled, already selected, or does not belong to the group. By default, focuses the selected tab; this can be disabled using the `focus` option. | `tab: HTMLElement, options?: { focus?: boolean }` |
+| `selectTab` | Instance | Selects the given tab. Does nothing if the tab is disabled, already selected, or does not belong to the group. By default, focuses the selected tab; this can be disabled using the `focus` option. | `tab: TabTrigger, options?: { focus?: boolean }` |
 | `selectTabByIndex` | Instance | Selects the tab at the specified zero-based index. Does nothing if the index does not identify a selectable tab. By default, focuses the selected tab; this can be disabled using the `focus` option. | `index: number, options?: { focus?: boolean }` |
 
 To select a tab programmatically, use `selectTab()` or `selectTabByIndex()` instead of updating the `selected` attribute directly. These methods keep tab selection and panel visibility synchronized.
@@ -190,7 +190,7 @@ group.selectTabByIndex(1);
 
 | Name | Type | Description | Event detail |
 | ---- | ---- | ----------- | ------------ |
-| `tab-change` | `CustomEvent` | Dispatched when the selected tab changes, except during initial rendering. | `{ currentTab: HTMLElement \| null, previousTab: HTMLElement \| null }` |
+| `tab-change` | `CustomEvent` | Dispatched when the selected tab changes, except during initial rendering. | `{ currentTab: TabTrigger \| null, previousTab: TabTrigger \| null }` |
 
 The `tab-change` event is dispatched after the selection has been updated. It can also be triggered when a selected tab is removed and another tab becomes selected.
 
@@ -244,7 +244,7 @@ If a selected tab is disabled after initialization, the group does not automatic
 
 | Name | Type | Description | Event detail |
 | ---- | ---- | ----------- | ------------ |
-| `tab-close` | `CustomEvent` | Dispatched when the close control is clicked or the Delete key is pressed on a closable tab. | `{ tab: HTMLElement }` |
+| `tab-close` | `CustomEvent` | Dispatched when the close control is clicked or the Delete key is pressed on a closable tab. | `{ tab: TabTrigger }` |
 
 The `tab-close` event bubbles and is composed, so it can also be listened for on the parent `<tab-group>`.
 

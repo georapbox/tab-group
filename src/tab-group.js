@@ -108,7 +108,7 @@ template.innerHTML = /* html */ `
  *
  * @event {CustomEvent} tab-change - Dispatched when the selected tab changes, except during initial rendering.
  */
-export class TabGroup extends HTMLElement {
+class TabGroup extends HTMLElement {
   /** @type {boolean} */
   #hasTabSlotChangedOnce = false;
 
@@ -772,3 +772,5 @@ export class TabGroup extends HTMLElement {
     define('tab-group', this);
   }
 }
+
+export { TabGroup, TabTrigger, TabPanel };
