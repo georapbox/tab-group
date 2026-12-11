@@ -1,12 +1,30 @@
 {
   "name": "@georapbox/tab-group",
   "version": "1.0.0",
-  "description": "A custom element for creating accessible, keyboard-navigable tabs and tab panels.",
+  "description": "A set of three custom elements for creating tabbed interfaces.",
+  "keywords": [
+    "custom-elements",
+    "web-components",
+    "tabs",
+    "tab panels",
+    "tab group",
+    "accessibility",
+    "keyboard navigation"
+  ],
+  "homepage": "https://github.com/georapbox/tab-group#readme",
+  "bugs": {
+    "url": "https://github.com/georapbox/tab-group/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/georapbox/tab-group.git"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "George Raptis",
+    "email": "georapbox@gmail.com"
+  },
   "type": "module",
-  "main": "dist/tab-group.js",
-  "unpkg": "dist/tab-group.js",
-  "types": "dist/tab-group.d.ts",
-  "customElements": "dist/custom-elements.json",
   "exports": {
     ".": {
       "types": "./dist/tab-group.d.ts",
@@ -18,53 +36,39 @@
     },
     "./custom-elements.json": "./dist/custom-elements.json"
   },
+  "main": "dist/tab-group.js",
+  "unpkg": "dist/tab-group.js",
+  "types": "dist/tab-group.d.ts",
   "files": [
     "/src",
     "/dist"
   ],
   "scripts": {
-    "start": "npm-run-all --parallel \"serve:dev -- {1}\" dev",
+    "analyze": "custom-elements-manifest analyze",
+    "build": "npm-run-all clean build:esbuild",
+    "build:docs": "npm run build && node ./scripts/stage-docs.mjs",
+    "build:esbuild": "node ./scripts/build.mjs",
+    "clean": "rimraf dist",
+    "deploy:docs": "npm run build:docs && gh-pages -d .pages --nojekyll --remove '{**/*,**/.*,**/.*/**}'",
     "dev": "npm-run-all clean dev:esbuild",
     "dev:esbuild": "node ./scripts/dev.mjs",
-    "serve:dev": "web-dev-server --node-resolve --open /docs/ --watch",
-    "build": "npm-run-all clean build:esbuild",
-    "build:esbuild": "node ./scripts/build.mjs",
-    "build:docs": "npm run build && node ./scripts/stage-docs.mjs",
-    "deploy:docs": "npm run build:docs && gh-pages -d .pages --nojekyll --remove '{**/*,**/.*,**/.*/**}'",
-    "test": "web-test-runner",
-    "test:watch": "npm run test -- --watch",
-    "test:coverage": "npm run test -- --coverage",
-    "lint": "eslint",
     "format": "prettier --ignore-unknown --write .",
     "format:check": "prettier --ignore-unknown --check .",
-    "types": "tsc --project tsconfig.json",
-    "analyze": "custom-elements-manifest analyze",
-    "clean": "rimraf dist",
+    "lint": "eslint",
     "prepack": "npm-run-all build types analyze",
-    "prepublishOnly": "npm-run-all lint format:check test"
+    "prepublishOnly": "npm-run-all lint format:check test",
+    "serve:dev": "web-dev-server --node-resolve --open /docs/ --watch",
+    "start": "npm-run-all --parallel \"serve:dev -- {1}\" dev",
+    "test": "web-test-runner",
+    "test:coverage": "npm run test -- --coverage",
+    "test:watch": "npm run test -- --watch",
+    "types": "tsc --project tsconfig.json"
   },
-  "keywords": [
-    "custom-elements",
-    "web-components",
-    "tabs",
-    "tab panels",
-    "tab group",
-    "accessibility",
-    "keyboard navigation"
-  ],
-  "author": {
-    "name": "George Raptis",
-    "email": "georapbox@gmail.com"
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "fsevents@2.3.3": true,
+    "rs-module-lexer@2.9.0": true
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/georapbox/tab-group.git"
-  },
-  "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/georapbox/tab-group/issues"
-  },
-  "homepage": "https://github.com/georapbox/tab-group#readme",
   "devDependencies": {
     "@custom-elements-manifest/analyzer": "~0.11.0",
     "@eslint/js": "~10.0.1",
@@ -86,16 +90,12 @@
     "sinon": "~22.1.0",
     "typescript": "~7.0.2"
   },
-  "publishConfig": {
-    "access": "public"
-  },
   "engines": {
     "node": ">=24",
     "npm": ">=11.17.0"
   },
-  "allowScripts": {
-    "esbuild@0.28.2": true,
-    "fsevents@2.3.3": true,
-    "rs-module-lexer@2.9.0": true
-  }
+  "publishConfig": {
+    "access": "public"
+  },
+  "customElements": "dist/custom-elements.json"
 }
