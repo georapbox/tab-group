@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
   <title>&lt;tab-group&gt;</title>
-  <meta name="description" content="A custom element for creating accessible, keyboard-navigable tabs and tab panels.">
+  <meta name="description" content="A set of three custom elements for creating tabbed interfaces.">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
   <link rel="stylesheet" href="lib/highlight/highlight-github.css">
   <link rel="stylesheet" href="css/water.css">
@@ -318,9 +318,9 @@
         <h4>CSS</h4>
 <pre><code class="language-css">tab-group.custom-style {
   color-scheme: light dark;
-  border: 1px solid light-dark(#dbdbdb, #494c50);
+  border: 1px solid light-dark(#e2e4e8, #34373d);
   border-radius: 0.25rem;
-  background-color: light-dark(#ffffff, #202125);
+  background-color: light-dark(#f7f8fa, #202328);
   overflow: hidden;
 
   &::part(tablist) {
@@ -334,12 +334,13 @@
 
   tab-trigger {
     &:focus-visible {
-      outline-color: light-dark(#d7d7d7, #ffffff);
+      outline-color: light-dark(#000000, #ffffff);
+      outline-offset: 2px;
     }
 
     &[selected] {
-      color: light-dark(#ffffff, #202125);
-      background-color: light-dark(#005fcc, #99c8ff);
+      color: light-dark(#f7f8fa, #202328);
+      background-color: light-dark(#2563b8, #80b4ff);
       border-radius: 0.25rem;
 
       &::part(label) {
